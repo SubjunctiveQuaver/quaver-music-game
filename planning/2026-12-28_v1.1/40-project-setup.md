@@ -3,10 +3,10 @@
 ## Goal
 Changes are tracked and reversible, code style is checked automatically, and Quaver has a public web address friends can use.
 
-## 1. Version control (do this first)
-- Put the project under Git (with the user's go-ahead), with a first commit of the current state. `.gitignore` already excludes `node_modules` and `dist`.
-- Optionally push to a private GitHub repository. This lets Copilot Code run each block in its own isolated copy (worktree) so parallel sessions don't overwrite each other.
-- Note: the project is inside OneDrive. Syncing `node_modules` is slow; consider excluding it or moving the project out of OneDrive.
+## 1. Version control – done 2026-12-28
+- Git repository on branch `main`, pushed to https://github.com/SubjunctiveQuaver/quaver-music-game (public).
+- Sandbox workarounds for committing and pushing are in `02-status-and-handover.md`; normal setup is in `DEVELOPING.md`.
+- Still open: the project is inside OneDrive, and syncing `node_modules` is slow. Consider excluding it or moving the project out of OneDrive.
 
 ## 2. Tooling
 - Add ESLint (TypeScript + React hooks rules) and Prettier, with `npm.cmd run lint`.
@@ -19,6 +19,5 @@ Changes are tracked and reversible, code style is checked automatically, and Qua
 - Challenge links use `#challenge=…`, so no server routing is needed.
 
 ## Done when
-- The project is in Git and the user knows how to start block sessions in isolated copies.
-- `lint`, `test` and `build` pass.
+- `lint`, `test` and `build` pass, and `DEVELOPING.md` lists the new commands.
 - The site is deployed and the user has its address (if they choose to deploy).

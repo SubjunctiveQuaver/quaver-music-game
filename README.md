@@ -1,21 +1,8 @@
 # Quaver
 
-A browser song-guessing race. Hear a clip, type the title as fast as you can.
+A browser song-guessing race. Hear a clip, type the title as fast as you can, and challenge friends to beat your score on the same round.
 
-## Run it (Windows Terminal)
-
-Requires Node.js 20.19+ (or 22.12+).
-
-```sh
-cd 'C:\Users\lawre\OneDrive\Documents\Copilot\Code\Projects\Quaver Music Guessing Game'
-npm install       # first time only
-npm run dev       # http://127.0.0.1:5173
-npm test          # engine tests
-npm run build     # type-check + production build
-npm run preview   # serve the build
-```
-
-Serve over http(s). YouTube refuses embeds on pages opened directly as files.
+Quaver runs entirely in the browser: no accounts and no server. To run it or work on it, see [DEVELOPING.md](DEVELOPING.md).
 
 ## How it plays
 
