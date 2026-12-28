@@ -4,9 +4,10 @@ import { comparisonLine, compareResults } from './comparison';
 import { decodeRunArchive, encodeRunArchive, mergeRuns, runComparison, runStats, snapshotRun } from './runArchive';
 import { GameSession } from './session';
 import { DEFAULT_SETTINGS } from './settings';
+import type { SourceKind } from './types';
 
-function playRun() {
-  const session = new GameSession(demoPlaylist(), DEFAULT_SETTINGS, 'SEED');
+function playRun(source: SourceKind = 'tone') {
+  const session = new GameSession({ ...demoPlaylist(), source }, DEFAULT_SETTINGS, 'SEED');
   session.current.start();
   session.current.audioStarted(6000.5);
   session.current.audioBuffering(7000.8);
@@ -17,8 +18,8 @@ function playRun() {
   return snapshotRun(session);
 }
 
-it('restores an ended run with its elapsed results and millisecond VS data, without storing unplayed titles', () => {
-  const run = playRun();
+it.each<SourceKind>(['tone', 'youtube', 'local'])('restores a %s run with elapsed results and VS data but not unplayed titles', (source) => {
+  const run = playRun(source);
   const restored = decodeRunArchive(encodeRunArchive([run]));
   expect(restored).toEqual({ ok: true, runs: [run] });
   if (!restored.ok) throw new Error(restored.error);
