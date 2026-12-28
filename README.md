@@ -39,11 +39,12 @@ Quaver grew out of a game played by Melbourne High School students who raced to 
 ## Song sources
 
 - **Test tones:** generated melodies for fictional songs, or your own `Title - Artist` list. Developer options can simulate buffering or a failed load.
+- **Local audio:** select audio files you have permission to use. Quaver prefers embedded title and artist tags, falling back to a filename like `Title - Artist.mp3` for missing tags. You can correct the answers in the song list. Quaver has no fixed local song-count limit, but large selections can take longer to scan and are subject to browser and device limits. A new selection replaces the previous one. There is no visible player during a round. Files and edits stay in the current tab and are not uploaded or saved after a reload.
 - **YouTube playlist:** paste a playlist link.
   - Video IDs come from the official IFrame Player API.
   - Title and artist suggestions come from YouTube's public oEmbed endpoint. If that's blocked, type the details in the song list or fill them in bulk.
   - Review and correct the song list before playing.
-  - The player stays visible and uncovered, as YouTube's terms require, so it can show the answer. Quaver relies on the honour system.
+  - The uncovered 200 × 200 player sits below the game and can scroll out of view. It can still show the answer if you look at it.
 
 ## Challenges
 
@@ -52,6 +53,7 @@ Results include a code such as `Q2-7KD2M9QX-M03030RR-1a2b3c4d`: the format versi
 Loading a challenge replaces your difficulty, timings, length and clip start with the challenge's. Clearing it restores your own settings. Codes from older versions of Quaver are rejected.
 
 A friend loads the same playlist and enters the code, or opens the shared `#challenge=` link, to get the same songs and clip positions. If the playlist differs, Quaver warns them. They can still play, but the result is marked "possibly different round".
+For a local-audio challenge, both players need the same files with matching filenames and sizes, and should use the same answer edits.
 
 Answers live in the browser, so challenges aren't cheat-proof.
 

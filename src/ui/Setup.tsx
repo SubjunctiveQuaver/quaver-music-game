@@ -3,6 +3,7 @@ import { decodeChallenge, playlistFingerprint, type Challenge } from '../engine/
 import { generateSeed } from '../engine/rng';
 import { LENGTHS, PRESETS, validateSettings, type GameSettings } from '../engine/settings';
 import { playableSongs, type Playlist, type SourceKind } from '../engine/types';
+import { importLocalFiles, type LocalLibrary } from '../import/local';
 import { demoPlaylist, parseSongLines, toneSong } from '../import/songList';
 import { lookupAll, parsePlaylistId } from '../import/youtube';
 import type { ToneSimulation } from '../playback/tone';
@@ -18,6 +19,9 @@ interface Props {
   onTonePlaylist(p: Playlist): void;
   youtubePlaylist: Playlist | null;
   onYoutubePlaylist(p: Playlist): void;
+  localPlaylist: Playlist | null;
+  onLocalLibrary(library: LocalLibrary): void;
+  onLocalPlaylist(p: Playlist): void;
   youtubeUrl: string;
   onYoutubeUrl(u: string): void;
   settings: GameSettings;
@@ -38,13 +42,14 @@ export function describeSettings(s: GameSettings): string {
 
 export function Setup(props: Props) {
   const { source, settings, challenge } = props;
-  const playlist = source === 'tone' ? props.tonePlaylist : props.youtubePlaylist;
+  const playlist = source === 'tone' ? props.tonePlaylist : source === 'youtube' ? props.youtubePlaylist : props.localPlaylist;
   const playable = playlist ? playableSongs(playlist) : [];
 
   const [showSongs, setShowSongs] = useState(false);
   const [customText, setCustomText] = useState('');
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [localImportError, setLocalImportError] = useState<string | null>(null);
   const [challengeText, setChallengeText] = useState(props.initialChallengeText);
   const [challengeError, setChallengeError] = useState<string | null>(null);
   const [mismatch, setMismatch] = useState(false);
@@ -88,6 +93,21 @@ export function Setup(props: Props) {
     }
   };
 
+  const importLocal = async (files: File[]) => {
+    setLocalImportError(null);
+    setShowSongs(false);
+    setMismatch(false);
+    const progress = (done: number) => setImportStatus(`Reading audio tags… ${done}/${files.length}`);
+    progress(0);
+    try {
+      props.onLocalLibrary(await importLocalFiles(files, progress));
+    } catch (e) {
+      setLocalImportError(`Could not import audio files: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setImportStatus(null);
+    }
+  };
+
   const applyCustomList = () => {
     const lines = parseSongLines(customText).filter((l) => l.title);
     if (!lines.length) return;
@@ -126,6 +146,9 @@ export function Setup(props: Props) {
           <button type="button" className={source === 'youtube' ? 'chip active' : 'chip'} onClick={() => props.onSource('youtube')}>
             YouTube playlist
           </button>
+          <button type="button" className={source === 'local' ? 'chip active' : 'chip'} onClick={() => props.onSource('local')}>
+            Local audio
+          </button>
           <button type="button" className={source === 'tone' ? 'chip active' : 'chip'} onClick={() => props.onSource('tone')}>
             Test tones
           </button>
@@ -152,10 +175,30 @@ export function Setup(props: Props) {
               </button>
             </form>
             <p className="hint">
-              The video player stays visible, as YouTube requires, so it may show the answer. Playlists must be public or
-              unlisted, and only embeddable videos can be played.
+              The uncovered player sits below the game and may show the answer. Playlists must be public or unlisted,
+              and only embeddable videos can be played.
             </p>
-            {importStatus && <p className="status">{importStatus}</p>}
+          </div>
+        ) : source === 'local' ? (
+          <div className="source-body">
+            <label>
+              Choose audio files{' '}
+              <input
+                type="file"
+                accept="audio/*,.m4a,.flac"
+                multiple
+                disabled={!!importStatus}
+                onChange={(e) => {
+                  const files = Array.from(e.currentTarget.files ?? []);
+                  e.currentTarget.value = '';
+                  if (files.length) void importLocal(files);
+                }}
+              />
+            </label>
+            <p className="hint">
+              Embedded title and artist tags come first, with filenames like Title - Artist.mp3 as a fallback. Files stay in
+              this tab and are never uploaded. A new selection replaces the list.
+            </p>
           </div>
         ) : (
           <div className="source-body">
@@ -197,7 +240,9 @@ export function Setup(props: Props) {
           </div>
         )}
 
-        {importError && <p className="error">{importError}</p>}
+        {importStatus && <p className="status" role="status">{importStatus}</p>}
+        {source === 'youtube' && importError && <p className="error">{importError}</p>}
+        {source === 'local' && localImportError && <p className="error" role="alert">{localImportError}</p>}
 
         {playlist && (
           <div className="song-summary">
@@ -214,7 +259,12 @@ export function Setup(props: Props) {
           <SongEditor
             songs={playlist.songs}
             showVideoLinks={playlist.source === 'youtube'}
-            onChange={(songs) => (source === 'tone' ? props.onTonePlaylist({ ...playlist, songs }) : props.onYoutubePlaylist({ ...playlist, songs }))}
+            onChange={(songs) => {
+              const update = { ...playlist, songs };
+              if (source === 'tone') props.onTonePlaylist(update);
+              else if (source === 'youtube') props.onYoutubePlaylist(update);
+              else props.onLocalPlaylist(update);
+            }}
           />
         )}
       </section>
@@ -282,7 +332,7 @@ export function Setup(props: Props) {
               round may differ from the sender’s. Results will be marked “possibly different round”.
             </p>
             <div className="row">
-              <button type="button" onClick={() => props.onStart(challenge.seed, true)}>
+              <button type="button" disabled={!canStart} onClick={() => props.onStart(challenge.seed, true)}>
                 Play anyway
               </button>
               <button type="button" className="secondary" onClick={() => setMismatch(false)}>

@@ -1,6 +1,56 @@
 import { describe, expect, it } from 'vitest';
+import { importLocalFiles } from './local';
 import { parseSongLines } from './songList';
 import { parsePlaylistId, suggestFromVideo } from './youtube';
+
+function taggedWav(title: string, artist?: string): File {
+  const text = (value: string) => new TextEncoder().encode(value);
+  const chunk = (id: string, data: Uint8Array) => {
+    const bytes = new Uint8Array(8 + data.length + (data.length % 2));
+    bytes.set(text(id));
+    new DataView(bytes.buffer).setUint32(4, data.length, true);
+    bytes.set(data, 8);
+    return bytes;
+  };
+  const info = chunk('LIST', new Uint8Array([
+    ...text('INFO'),
+    ...chunk('INAM', text(`${title}\0`)),
+    ...(artist === undefined ? [] : chunk('IART', text(`${artist}\0`))),
+  ]));
+  const format = new Uint8Array([1, 0, 1, 0, 64, 31, 0, 0, 128, 62, 0, 0, 2, 0, 16, 0]);
+  const wav = chunk('RIFF', new Uint8Array([
+    ...text('WAVE'), ...chunk('fmt ', format), ...info, ...chunk('data', new Uint8Array(2)),
+  ]));
+  return new File([wav], 'Filename Title - Filename Artist.wav', { type: 'audio/wav' });
+}
+
+describe('importLocalFiles', () => {
+  it('prefers embedded titles and artists to conflicting filenames', async () => {
+    const { playlist } = await importLocalFiles([taggedWav('Tagged Title', 'Tagged Artist')]);
+    expect(playlist.songs[0]).toMatchObject({ title: 'Tagged Title', artist: 'Tagged Artist' });
+  });
+
+  it('falls back to the filename for an individual missing tag', async () => {
+    const { playlist } = await importLocalFiles([taggedWav('Tagged Title')]);
+    expect(playlist.songs[0]).toMatchObject({ title: 'Tagged Title', artist: 'Filename Artist' });
+    expect(playlist.songs[0].note).toBeUndefined();
+  });
+
+  it('uses filename answers when tag reading fails and preserves stable file IDs', async () => {
+    const track = new File(['audio'], 'Night Flight - The Owls.wav');
+    const otherVersion = new File(['different audio'], track.name);
+    const otherTrack = new File(['audio'], 'Daylight.flac');
+    const { playlist, files } = await importLocalFiles([track, otherTrack, track, otherVersion]);
+    expect(playlist.songs.map(({ title, artist }) => [title, artist])).toEqual([
+      ['Night Flight', 'The Owls'],
+      ['Daylight', ''],
+      ['Night Flight', 'The Owls'],
+    ]);
+    expect(playlist.songs.map((song) => files.get(song.id))).toEqual([track, otherTrack, otherVersion]);
+    expect(playlist.songs[0].note).toContain('Could not read embedded tags');
+    expect((await importLocalFiles([otherTrack, track])).playlist.songs[1].id).toBe(playlist.songs[0].id);
+  });
+});
 
 describe('parsePlaylistId', () => {
   it('reads the list parameter from YouTube and YouTube Music links', () => {

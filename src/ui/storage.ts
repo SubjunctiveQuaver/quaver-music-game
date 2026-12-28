@@ -27,7 +27,7 @@ export function loadState(): StoredState {
   }
   const settings = raw.settings && validateSettings(raw.settings).length === 0 ? raw.settings : DEFAULT_SETTINGS;
   return {
-    source: raw.source === 'youtube' ? 'youtube' : 'tone',
+    source: raw.source === 'youtube' || raw.source === 'local' ? raw.source : 'tone',
     settings,
     tonePlaylist: isPlaylist(raw.tonePlaylist, 'tone') ? raw.tonePlaylist : null,
     youtubePlaylist: isPlaylist(raw.youtubePlaylist, 'youtube') ? raw.youtubePlaylist : null,

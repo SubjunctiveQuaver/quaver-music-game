@@ -6,6 +6,7 @@ import { GameSession } from '../engine/session';
 import type { GameSettings } from '../engine/settings';
 import { playableSongs, type Playlist, type SourceKind } from '../engine/types';
 import { demoPlaylist } from '../import/songList';
+import { LocalAudioAdapter } from '../playback/local';
 import { ToneAdapter, type ToneSimulation } from '../playback/tone';
 import { YouTubeAdapter } from '../playback/youtube';
 import { Game } from './Game';
@@ -41,6 +42,7 @@ export default function App() {
   const [source, setSource] = useState<SourceKind>(initial.source);
   const [tonePlaylist, setTonePlaylist] = useState<Playlist>(initial.tonePlaylist ?? demoPlaylist());
   const [youtubePlaylist, setYoutubePlaylist] = useState<Playlist | null>(initial.youtubePlaylist);
+  const [localLibrary, setLocalLibrary] = useState<LocalLibrary | null>(null);
   const [youtubeUrl, setYoutubeUrl] = useState(initial.youtubeUrl);
   const [settings, setSettings] = useState<GameSettings>(initial.settings);
   const [simulation, setSimulation] = useState<ToneSimulation>(initial.simulation);
@@ -72,8 +74,12 @@ export default function App() {
 
   const simulationRef = useRef(simulation);
   simulationRef.current = simulation;
+  const localFiles = useRef(localLibrary?.files);
+  localFiles.current = localLibrary?.files;
   const toneAdapter = useMemo(() => new ToneAdapter(() => simulationRef.current), []);
   const youtubeAdapter = useMemo(() => new YouTubeAdapter(), []);
+  const localAdapter = useMemo(() => new LocalAudioAdapter((id) => localFiles.current?.get(id)), []);
+  const adapters = { youtube: youtubeAdapter, local: localAdapter, tone: toneAdapter };
 
   const play = (playlist: Playlist, s: GameSettings, seed: string, possiblyDifferent: boolean) => {
     setSetupNotice('');
@@ -82,7 +88,7 @@ export default function App() {
     setScreen('game');
   };
 
-  const playlist = source === 'tone' ? tonePlaylist : youtubePlaylist;
+  const playlist = source === 'tone' ? tonePlaylist : source === 'youtube' ? youtubePlaylist : localLibrary?.playlist ?? null;
 
   const playAgain = (p: Playlist, s: GameSettings) => {
     setChallenge(null);
