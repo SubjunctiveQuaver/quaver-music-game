@@ -13,11 +13,12 @@ Read `01-decisions.md` first in every block: it lists the rules already agreed, 
 
 ## Order and running blocks in parallel
 
-This folder isn't under version control, so two sessions editing at once can overwrite each other's changes with no way to undo them.
+The project is a Git repository (branch `main`), so changes can be reviewed and undone.
 
-- **Recommended:** do **Block D's version-control step first**. Code can then give each block its own isolated copy (a worktree) and you merge them when each is done.
-- **Without version control:** run the blocks one at a time, or at most two at once with no shared files (A and B are the safest pair).
-- Suggested order: D (version control) → A and B → C → D (deployment).
+- Two sessions working **in this same folder** can still overwrite each other. To run blocks in parallel, give each its own isolated copy (a worktree session in Code) and merge it back when done.
+- Otherwise run the blocks one at a time, or at most two at once with no shared files (A and B are the safest pair).
+- Suggested order: A and B → C → D (GitHub, linting, deployment).
+- Commit at the end of each block (or each meaningful step).
 
 C touches `Game.tsx`, which B may also need for Enter feedback. If they run together, B should keep its changes inside `src/engine/` and leave UI wording to C.
 
