@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { decodeRunArchive, encodeRunArchive, mergeRuns, runStats, type SavedRun } from '../engine/runArchive';
+import { decodeRunArchive, encodeRunArchive, mergeRuns, runArchiveFilename, runStats, type SavedRun } from '../engine/runArchive';
 import { formatDuration, formatPoints } from '../engine/timeBar';
 
 interface Props {
@@ -56,13 +56,24 @@ export function RecentRuns({ runs, onChange, onOpen, onStats, onBack }: Props) {
     setPasted('');
   };
 
+  const resetRuns = () => {
+    if (!window.confirm('Reset recent runs? This deletes all saved runs from this browser and clears their stats. This can’t be undone unless you have an exported backup.')) return;
+    setStatus('');
+    if (!onChange([])) return;
+    setPending(null);
+    setBackup('');
+    setPasted('');
+    setError('');
+    setStatus('Recent runs reset.');
+  };
+
   const exportRuns = () => {
     const text = encodeRunArchive(runs);
     setBackup(text);
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'quaver-runs.json';
+    link.download = runArchiveFilename(new Date());
     document.body.append(link);
     link.click();
     link.remove();
@@ -104,12 +115,13 @@ export function RecentRuns({ runs, onChange, onOpen, onStats, onBack }: Props) {
       ) : <p>No saved runs yet.</p>}
       <div className="row">
         <button type="button" className="secondary" disabled={!runs.length} onClick={exportRuns}>Export runs</button>
+        <button type="button" className="secondary" disabled={!runs.length || reading} onClick={resetRuns}>Reset recent runs</button>
         <button type="button" className="secondary" onClick={onStats}>Stats</button>
         <button type="button" className="secondary" onClick={onBack}>Back to setup</button>
       </div>
       {backup && (
         <div>
-          <p className="hint">If quaver-runs.json didn’t download, copy the JSON below. You can restore it with Paste backup JSON.</p>
+          <p className="hint">If your backup didn’t download, copy the JSON below. You can restore it with Paste backup JSON.</p>
           <label htmlFor="run-backup">Backup JSON</label>
           <textarea id="run-backup" readOnly value={backup} rows={3} />
           <div className="row">

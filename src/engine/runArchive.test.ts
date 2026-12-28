@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { demoPlaylist } from '../import/songList';
 import { decodeChallenge } from './challenge';
 import { comparisonLine, comparisonPlanKey, compareResults } from './comparison';
-import { decodeRunArchive, encodeRunArchive, mergeRuns, runComparison, runStats, snapshotRun } from './runArchive';
+import { decodeRunArchive, encodeRunArchive, mergeRuns, runArchiveFilename, runComparison, runStats, snapshotRun } from './runArchive';
 import { GameSession } from './session';
 import { DEFAULT_SETTINGS } from './settings';
 import type { SourceKind } from './types';
@@ -18,6 +18,11 @@ function playRun(source: SourceKind = 'tone') {
   session.endRun(15000);
   return snapshotRun(session);
 }
+
+it('names exports with a sortable UTC timestamp and a Windows-safe filename', () => {
+  expect(runArchiveFilename(new Date('2026-01-02T00:04:05.678+11:00')))
+    .toBe('quaver-music-game-results-export_2026-01-01_13-04-05Z.json');
+});
 
 it.each<SourceKind>(['tone', 'youtube', 'local'])('restores a %s run with elapsed results and VS data but not unplayed titles', (source) => {
   const run = playRun(source);
