@@ -32,6 +32,16 @@ const pointsFormat = new Intl.NumberFormat('en-AU');
 /** 6735 -> "6,735". */
 export const formatPoints = (n: number) => pointsFormat.format(n);
 
+export function formatSharedSongResult(result: SongResult | null, windowSec: number): string {
+  const bar = timeBarEmoji(timeBar(result, windowSec));
+  if (!result) return `${bar} not played`;
+  const points = formatPoints(result.points);
+  if (result.ending === 'solved') return `${bar} ${(result.elapsedMs / 1000).toFixed(1)}s · ${points}`;
+  const artist = result.artistPoints === null ? '' : ' · 🎤 artist';
+  const ending = result.ending === 'timeout' ? 'time up' : result.ending;
+  return `${bar} ${ending}${artist} · ${points}`;
+}
+
 export function formatDuration(ms: number): string {
   const tenths = Math.round(ms / 100);
   const minutes = Math.floor(tenths / 600);
