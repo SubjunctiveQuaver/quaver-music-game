@@ -211,7 +211,7 @@ export function Game({ session, adapter, onFinished }: Props) {
           <p>
             {session.settings.clipSec}s clip · {session.settings.windowSec}s to guess. The clock starts when the music does.
           </p>
-          {session.playlist.source === 'youtube' && <p className="hint">Look away from the YouTube player if you can.</p>}
+          {session.playlist.source === 'youtube' && <p className="hint">The YouTube player below can show the answer.</p>}
           <button type="button" className="primary big" autoFocus onClick={() => void begin()}>
             ▶ Start song {session.index + 1}
           </button>
@@ -262,8 +262,19 @@ export function Game({ session, adapter, onFinished }: Props) {
             <button type="button" className="secondary" onClick={replay} disabled={!segment.current}>
               ↺ Replay clip
             </button>
-            <button type="button" className="secondary" onClick={() => (round.skip(now()), rerender())}>
-              Skip / saw it
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                if (session.playlist.source === 'local' && round.phase === 'loading') {
+                  token.current++;
+                  adapter.stop();
+                }
+                round.skip(now());
+                rerender();
+              }}
+            >
+              {session.playlist.source === 'local' ? 'Skip' : 'Skip / saw it'}
             </button>
           </div>
         </div>

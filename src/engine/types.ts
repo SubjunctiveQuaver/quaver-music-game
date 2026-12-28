@@ -1,7 +1,7 @@
-export type SourceKind = 'tone' | 'youtube';
+export type SourceKind = 'tone' | 'youtube' | 'local';
 
 export interface Song {
-  /** Stable identity: the YouTube video ID, or a hash for test-tone songs. */
+  /** Stable identity for this song within its source. */
   id: string;
   title: string;
   artist: string;

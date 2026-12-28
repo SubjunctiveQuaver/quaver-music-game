@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { youtube } from '../playback/youtubeApi';
 
 /**
- * The YouTube player stays visible at an allowed size and is never covered.
+ * The YouTube player stays uncovered below the game.
  * React never renders inside the host, so the player survives screen changes.
  */
 export function YouTubePanel() {
