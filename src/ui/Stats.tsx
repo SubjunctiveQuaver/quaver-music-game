@@ -60,9 +60,13 @@ const trendMetrics = [
   { key: 'medianSolveMs', title: 'Median solve time', max: MAX_SECONDS * 1000, format: seconds },
   { key: 'solveRate', title: 'Title solve rate', max: 1, format: rate },
 ] as const;
+const TREND_TABLE_PAGE_SIZE = 20;
 
 function TrendChart({ runs, config }: { runs: TrendRun[]; config: typeof trendMetrics[number] }) {
+  const [visibleCount, setVisibleCount] = useState(TREND_TABLE_PAGE_SIZE);
   const { key, title, max, format } = config;
+  const tableRuns = runs.slice(-visibleCount).reverse();
+  const hiddenCount = runs.length - tableRuns.length;
   const width = 400;
   const height = 100;
   const inset = 5;
@@ -111,7 +115,7 @@ function TrendChart({ runs, config }: { runs: TrendRun[]; config: typeof trendMe
         <div className="stats-table-wrap" tabIndex={0} role="region" aria-label={`${title} values`}>
           <table className="stats-table" aria-label={title}>
             <thead><tr><th scope="col">Run ended</th><th scope="col">Per run</th><th scope="col">Cumulative</th></tr></thead>
-            <tbody>{runs.map(({ id, finishedAt, perRun: run, cumulative }) => (
+            <tbody>{tableRuns.map(({ id, finishedAt, perRun: run, cumulative }) => (
               <tr key={id}>
                 <th scope="row">{new Date(finishedAt).toLocaleString()}</th>
                 <td>{metric(run[key], format)}</td><td>{metric(cumulative[key], format)}</td>
@@ -119,6 +123,16 @@ function TrendChart({ runs, config }: { runs: TrendRun[]; config: typeof trendMe
             ))}</tbody>
           </table>
         </div>
+        {runs.length > TREND_TABLE_PAGE_SIZE && (
+          <div className="row">
+            <span className="hint" role="status">Showing {tableRuns.length} of {runs.length} runs</span>
+            {hiddenCount > 0 && (
+              <button type="button" className="secondary" onClick={() => setVisibleCount((count) => count + TREND_TABLE_PAGE_SIZE)}>
+                Show {Math.min(hiddenCount, TREND_TABLE_PAGE_SIZE)} more
+              </button>
+            )}
+          </div>
+        )}
       </details>
     </section>
   );
@@ -189,7 +203,7 @@ export function Stats({ runs, archiveUnavailable, backLabel, onBack }: Props) {
               <span className="stats-cumulative">Cumulative</span>
             </div>
             <div className="stats-trends">
-              {trendMetrics.map((config) => <TrendChart key={config.key} runs={stats.trend} config={config} />)}
+              {trendMetrics.map((config) => <TrendChart key={`${config.key}-${difficulty}-${source}`} runs={stats.trend} config={config} />)}
             </div>
           </section>
           <section className="stats-panel">
