@@ -4,7 +4,9 @@ import { generateSeed } from '../engine/rng';
 import { GameSession } from '../engine/session';
 import type { GameSettings } from '../engine/settings';
 import type { Playlist, SourceKind } from '../engine/types';
+import type { LocalLibrary } from '../import/local';
 import { demoPlaylist } from '../import/songList';
+import { LocalAudioAdapter } from '../playback/local';
 import { ToneAdapter, type ToneSimulation } from '../playback/tone';
 import { YouTubeAdapter } from '../playback/youtube';
 import { Game } from './Game';
@@ -25,6 +27,7 @@ export default function App() {
   const [source, setSource] = useState<SourceKind>(initial.source);
   const [tonePlaylist, setTonePlaylist] = useState<Playlist>(initial.tonePlaylist ?? demoPlaylist());
   const [youtubePlaylist, setYoutubePlaylist] = useState<Playlist | null>(initial.youtubePlaylist);
+  const [localLibrary, setLocalLibrary] = useState<LocalLibrary | null>(null);
   const [youtubeUrl, setYoutubeUrl] = useState(initial.youtubeUrl);
   const [settings, setSettings] = useState<GameSettings>(initial.settings);
   const [simulation, setSimulation] = useState<ToneSimulation>(initial.simulation);
@@ -53,8 +56,12 @@ export default function App() {
 
   const simulationRef = useRef(simulation);
   simulationRef.current = simulation;
+  const localFiles = useRef(localLibrary?.files);
+  localFiles.current = localLibrary?.files;
   const toneAdapter = useMemo(() => new ToneAdapter(() => simulationRef.current), []);
   const youtubeAdapter = useMemo(() => new YouTubeAdapter(), []);
+  const localAdapter = useMemo(() => new LocalAudioAdapter((id) => localFiles.current?.get(id)), []);
+  const adapters = { youtube: youtubeAdapter, local: localAdapter, tone: toneAdapter };
 
   const play = (playlist: Playlist, s: GameSettings, seed: string, possiblyDifferent: boolean) => {
     setSession(new GameSession(playlist, s, seed, { possiblyDifferent }));
@@ -62,7 +69,7 @@ export default function App() {
     setScreen('game');
   };
 
-  const playlist = source === 'tone' ? tonePlaylist : youtubePlaylist;
+  const playlist = source === 'tone' ? tonePlaylist : source === 'youtube' ? youtubePlaylist : localLibrary?.playlist ?? null;
 
   return (
     <div className={source === 'youtube' ? 'app with-player' : 'app'}>
@@ -82,6 +89,9 @@ export default function App() {
             onTonePlaylist={setTonePlaylist}
             youtubePlaylist={youtubePlaylist}
             onYoutubePlaylist={setYoutubePlaylist}
+            localPlaylist={localLibrary?.playlist ?? null}
+            onLocalLibrary={setLocalLibrary}
+            onLocalPlaylist={(updated) => setLocalLibrary((library) => library && { ...library, playlist: updated })}
             youtubeUrl={youtubeUrl}
             onYoutubeUrl={setYoutubeUrl}
             settings={settings}
@@ -98,7 +108,7 @@ export default function App() {
           <Game
             key={sessionKey}
             session={session}
-            adapter={session.playlist.source === 'youtube' ? youtubeAdapter : toneAdapter}
+            adapter={adapters[session.playlist.source]}
             onFinished={() => setScreen('results')}
           />
         )}

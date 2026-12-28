@@ -64,8 +64,7 @@ export function describeYouTubeError(code: number): string {
 type PlayerEvent = { type: 'state'; state: number } | { type: 'error'; code: number };
 
 /**
- * Owns the single, always-visible YouTube player. It is mounted into a host
- * element that the app keeps on screen at a size YouTube allows.
+ * Owns the single YouTube player, mounted in an uncovered host below the game.
  */
 class YouTubeController {
   private apiPromise: Promise<YTNamespace> | null = null;
