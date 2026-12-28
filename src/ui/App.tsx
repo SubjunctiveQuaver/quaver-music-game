@@ -14,10 +14,11 @@ import { Game } from './Game';
 import { RecentRuns } from './RecentRuns';
 import { Results } from './Results';
 import { Setup } from './Setup';
+import { Stats } from './Stats';
 import { loadState, saveState } from './storage';
 import { YouTubePanel } from './YouTubePanel';
 
-type Screen = 'setup' | 'game' | 'results' | 'history' | 'saved-result';
+type Screen = 'setup' | 'game' | 'results' | 'history' | 'saved-result' | 'stats';
 const RUNS_KEY = 'quaver-runs-v1';
 
 function loadRuns(): { runs: SavedRun[]; error: string; unreadable: boolean } {
@@ -64,10 +65,16 @@ export default function App() {
   const [session, setSession] = useState<GameSession | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
   const [screen, setScreen] = useState<Screen>('setup');
+  const [statsBack, setStatsBack] = useState<'setup' | 'history'>('setup');
   const [setupNotice, setSetupNotice] = useState('');
   const [archive, setArchive] = useState(loadRuns);
   const [run, setRun] = useState<SavedRun | null>(null);
   const initialChallengeText = useMemo(challengeFromHash, []);
+
+  const openStats = (back: 'setup' | 'history') => {
+    setStatsBack(back);
+    setScreen('stats');
+  };
 
   useEffect(() => {
     saveState({ source, settings, tonePlaylist, youtubePlaylist, youtubeUrl, simulation });
@@ -157,10 +164,13 @@ export default function App() {
       </header>
 
       <main>
-        {archive.error && (screen === 'history' || screen === 'results') && <p className="error" role="alert">{archive.error}</p>}
+        {archive.error && (screen === 'history' || screen === 'results' || screen === 'stats') && <p className="error" role="alert">{archive.error}</p>}
         {screen === 'setup' && (
           <>
-            <div className="row"><button type="button" className="secondary" onClick={() => setScreen('history')}>Recent runs</button></div>
+            <div className="row">
+              <button type="button" className="secondary" onClick={() => setScreen('history')}>Recent runs</button>
+              <button type="button" className="secondary" onClick={() => openStats('setup')}>Stats</button>
+            </div>
             {setupNotice && <p className="banner" role="status">{setupNotice}</p>}
             <Setup
               source={source}
@@ -211,6 +221,7 @@ export default function App() {
               return storeRuns(runs);
             }}
             onOpen={(saved) => { setRun(saved); setScreen('saved-result'); }}
+            onStats={() => openStats('history')}
             onBack={() => setScreen('setup')}
           />
         )}
@@ -221,6 +232,14 @@ export default function App() {
             onPlayAgain={() => playSavedRun(run)}
             onSetup={() => setScreen('setup')}
             onHistory={() => setScreen('history')}
+          />
+        )}
+        {screen === 'stats' && (
+          <Stats
+            runs={archive.runs}
+            archiveUnavailable={archive.unreadable}
+            backLabel={statsBack === 'history' ? 'Back to recent runs' : 'Back to setup'}
+            onBack={() => setScreen(statsBack)}
           />
         )}
       </main>
