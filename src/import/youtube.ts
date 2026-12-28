@@ -1,14 +1,16 @@
 import type { Song } from '../engine/types';
 
+export const isPlaylistId = (value: string): boolean => /^[A-Za-z0-9_-]{10,}$/.test(value);
+
 /** Extract a playlist ID from a YouTube / YouTube Music URL, or accept a bare ID. */
 export function parsePlaylistId(input: string): string | null {
   const text = input.trim();
-  if (/^[A-Za-z0-9_-]{10,}$/.test(text)) return text;
+  if (isPlaylistId(text)) return text;
   try {
     const url = new URL(text);
     if (!/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(url.hostname)) return null;
     const list = url.searchParams.get('list');
-    return list && /^[A-Za-z0-9_-]{10,}$/.test(list) ? list : null;
+    return list && isPlaylistId(list) ? list : null;
   } catch {
     return null;
   }

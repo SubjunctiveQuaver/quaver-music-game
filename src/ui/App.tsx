@@ -10,6 +10,7 @@ import { demoPlaylist } from '../import/songList';
 import { LocalAudioAdapter } from '../playback/local';
 import { ToneAdapter, type ToneSimulation } from '../playback/tone';
 import { YouTubeAdapter } from '../playback/youtube';
+import { readChallengeLink, youtubePlaylistUrl } from './challengeLink';
 import { Game } from './Game';
 import { RecentRuns } from './RecentRuns';
 import { Results } from './Results';
@@ -34,19 +35,17 @@ function loadRuns(): { runs: SavedRun[]; error: string; unreadable: boolean } {
   }
 }
 
-function challengeFromHash(): string {
-  const match = /[#&]challenge=([^&]+)/.exec(window.location.hash);
-  return match ? decodeURIComponent(match[1]) : '';
-}
-
 export default function App() {
   const initial = useMemo(loadState, []);
-  const [source, setSource] = useState<SourceKind>(initial.source);
+  const entry = useMemo(() => readChallengeLink(window.location.hash), []);
+  const linkedId = entry.playlistId && decodeChallenge(entry.code).ok ? entry.playlistId : null;
+  const [needsYoutubeImport, setNeedsYoutubeImport] = useState(!!linkedId);
+  const [source, setSource] = useState<SourceKind>(linkedId ? 'youtube' : initial.source);
   const [debugMode, setDebugMode] = useState(false);
   const [tonePlaylist, setTonePlaylist] = useState<Playlist>(initial.tonePlaylist ?? demoPlaylist());
   const [youtubePlaylist, setYoutubePlaylist] = useState<Playlist | null>(initial.youtubePlaylist);
   const [localLibrary, setLocalLibrary] = useState<LocalLibrary | null>(null);
-  const [youtubeUrl, setYoutubeUrl] = useState(initial.youtubeUrl);
+  const [youtubeUrl, setYoutubeUrl] = useState(linkedId ? youtubePlaylistUrl(linkedId) : initial.youtubeUrl);
   const [settings, setSettings] = useState<GameSettings>(initial.settings);
   const [simulation, setSimulation] = useState<ToneSimulation>(initial.simulation);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
@@ -70,7 +69,7 @@ export default function App() {
   const [setupNotice, setSetupNotice] = useState('');
   const [archive, setArchive] = useState(loadRuns);
   const [run, setRun] = useState<SavedRun | null>(null);
-  const initialChallengeText = useMemo(challengeFromHash, []);
+  const savedSource = useRef({ source: initial.source, youtubeUrl: initial.youtubeUrl });
 
   const openStats = (back: 'setup' | 'history') => {
     setStatsBack(back);
@@ -78,8 +77,10 @@ export default function App() {
   };
 
   useEffect(() => {
-    saveState({ source, settings, tonePlaylist, youtubePlaylist, youtubeUrl, simulation });
-  }, [source, settings, tonePlaylist, youtubePlaylist, youtubeUrl, simulation]);
+    if (!needsYoutubeImport) savedSource.current = { source, youtubeUrl };
+    else if (source !== 'youtube') savedSource.current.source = source;
+    saveState({ ...savedSource.current, settings, tonePlaylist, youtubePlaylist, simulation });
+  }, [source, settings, tonePlaylist, youtubePlaylist, youtubeUrl, simulation, needsYoutubeImport]);
 
   const simulationRef = useRef(simulation);
   simulationRef.current = simulation;
@@ -186,6 +187,13 @@ export default function App() {
               onTonePlaylist={setTonePlaylist}
               youtubePlaylist={youtubePlaylist}
               onYoutubePlaylist={setYoutubePlaylist}
+              needsYoutubeImport={needsYoutubeImport}
+              onYoutubeImported={() => setNeedsYoutubeImport(false)}
+              onLinkedPlaylist={(id) => {
+                setSource('youtube');
+                setYoutubeUrl(youtubePlaylistUrl(id));
+                setNeedsYoutubeImport(true);
+              }}
               localPlaylist={playlists.local}
               onLocalLibrary={setLocalLibrary}
               onLocalPlaylist={(updated) => setLocalLibrary((library) => library && { ...library, playlist: updated })}
@@ -197,8 +205,11 @@ export default function App() {
               onSimulation={setSimulation}
               challenge={challenge}
               onChallenge={applyChallenge}
-              initialChallengeText={initialChallengeText}
-              onStart={(seed, possiblyDifferent) => playlist && play(playlist, settings, seed, possiblyDifferent)}
+              initialChallengeText={entry.code}
+              invalidLinkedPlaylist={entry.invalidPlaylist}
+              onStart={(seed, possiblyDifferent) => {
+                if (playlist && (source !== 'youtube' || !needsYoutubeImport)) play(playlist, settings, seed, possiblyDifferent);
+              }}
             />
           </>
         )}
@@ -251,7 +262,7 @@ export default function App() {
         )}
       </main>
 
-      {source === 'youtube' && <YouTubePanel />}
+      {source === 'youtube' && <YouTubePanel duringGame={screen === 'game'} />}
     </div>
   );
 }

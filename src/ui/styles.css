@@ -66,6 +66,28 @@ main {
   grid-area: player;
 }
 
+.yt-panel-in-game {
+  margin-block-start: clamp(4rem, 24vh, 12rem);
+}
+
+.yt-spoiler-warning {
+  margin-block-end: 12px;
+  padding: 14px 16px;
+  background: var(--card);
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius);
+}
+
+.yt-spoiler-warning h2 {
+  margin: 0;
+  color: var(--warn);
+  font-size: 1.5rem;
+}
+
+.yt-spoiler-warning p {
+  margin: 4px 0 0;
+}
+
 .yt-frame {
   width: 200px;
   height: 200px;

@@ -8,6 +8,7 @@ import { demoPlaylist, parseSongLines, toneSong } from '../import/songList';
 import { lookupAll, parsePlaylistId } from '../import/youtube';
 import type { ToneSimulation } from '../playback/tone';
 import { youtube } from '../playback/youtubeApi';
+import { readChallengeLink } from './challengeLink';
 import { HowToPlay } from './HowToPlay';
 import { SettingsPanel } from './SettingsPanel';
 import { SongEditor } from './SongEditor';
@@ -21,6 +22,9 @@ interface Props {
   onTonePlaylist(p: Playlist): void;
   youtubePlaylist: Playlist | null;
   onYoutubePlaylist(p: Playlist): void;
+  needsYoutubeImport: boolean;
+  onYoutubeImported(): void;
+  onLinkedPlaylist(id: string): void;
   localPlaylist: Playlist | null;
   onLocalLibrary(library: LocalLibrary): void;
   onLocalPlaylist(p: Playlist): void;
@@ -33,6 +37,7 @@ interface Props {
   challenge: Challenge | null;
   onChallenge(c: Challenge | null): void;
   initialChallengeText: string;
+  invalidLinkedPlaylist: boolean;
   onStart(seed: string, possiblyDifferent: boolean): void;
 }
 
@@ -44,7 +49,11 @@ export function describeSettings(s: GameSettings): string {
 
 export function Setup(props: Props) {
   const { source, settings, challenge } = props;
-  const playlist = source === 'tone' ? props.tonePlaylist : source === 'youtube' ? props.youtubePlaylist : props.localPlaylist;
+  const playlist = source === 'tone'
+    ? props.tonePlaylist
+    : source === 'youtube'
+      ? props.needsYoutubeImport ? null : props.youtubePlaylist
+      : props.localPlaylist;
   const playable = playlist ? playableSongs(playlist) : [];
 
   const [showSongs, setShowSongs] = useState(false);
@@ -54,6 +63,7 @@ export function Setup(props: Props) {
   const [localImportError, setLocalImportError] = useState<string | null>(null);
   const [challengeText, setChallengeText] = useState(props.initialChallengeText);
   const [challengeError, setChallengeError] = useState<string | null>(null);
+  const [invalidLinkedPlaylist, setInvalidLinkedPlaylist] = useState(props.invalidLinkedPlaylist);
   const [mismatch, setMismatch] = useState(false);
 
   const importYouTube = async () => {
@@ -85,6 +95,7 @@ export function Setup(props: Props) {
         };
       });
       props.onYoutubePlaylist({ source: 'youtube', name: 'YouTube playlist', youtubeListId: listId, songs });
+      props.onYoutubeImported();
       if (songs.some((s) => !s.excluded && !s.title.trim())) {
         setImportError('Some song details couldn’t be fetched. Open the song list to type titles, or fill them in bulk.');
       }
@@ -118,12 +129,17 @@ export function Setup(props: Props) {
   };
 
   const loadChallenge = () => {
-    const decoded = decodeChallenge(challengeText);
+    if (importStatus) return;
+    const link = readChallengeLink(challengeText);
+    const decoded = decodeChallenge(link.code);
     if (!decoded.ok) {
       setChallengeError(decoded.error);
       return;
     }
     setChallengeError(null);
+    setInvalidLinkedPlaylist(link.invalidPlaylist);
+    setMismatch(false);
+    if (link.playlistId) props.onLinkedPlaylist(link.playlistId);
     props.onChallenge(decoded.challenge);
   };
 
@@ -145,11 +161,11 @@ export function Setup(props: Props) {
       <section className="card">
         <h2>1. Songs</h2>
         <div className="chips" role="group" aria-label="Song source">
+          <button type="button" className={source === 'youtube' ? 'chip active' : 'chip'} onClick={() => props.onSource('youtube')}>
+            YouTube playlist
+          </button>
           <button type="button" className={source === 'local' ? 'chip active' : 'chip'} onClick={() => props.onSource('local')}>
             Local audio
-          </button>
-          <button type="button" className={source === 'youtube' ? 'chip active' : 'chip'} onClick={() => props.onSource('youtube')}>
-            YouTube playlist (Work in progress)
           </button>
           {props.debugMode && (
             <button type="button" className={source === 'tone' ? 'chip active' : 'chip'} onClick={() => props.onSource('tone')}>
@@ -175,13 +191,13 @@ export function Setup(props: Props) {
                 onChange={(e) => props.onYoutubeUrl(e.target.value)}
               />
               <button type="submit" disabled={!!importStatus}>
-                {props.youtubePlaylist ? 'Re-import' : 'Import'}
+                {playlist ? 'Re-import' : 'Import'}
               </button>
             </form>
             <p className="hint">
-              For the most reliable experience, use Local audio. The uncovered player sits below the game and may show the answer.
               Playlists must be public or unlisted, and only embeddable videos can be played.
             </p>
+            {props.needsYoutubeImport && <p className="hint">Import the linked playlist before starting.</p>}
           </div>
         ) : source === 'local' ? (
           <div className="source-body">
@@ -321,12 +337,13 @@ export function Setup(props: Props) {
                 value={challengeText}
                 onChange={(e) => setChallengeText(e.target.value)}
               />
-              <button type="submit" className="secondary" disabled={!challengeText.trim()}>
+              <button type="submit" className="secondary" disabled={!challengeText.trim() || !!importStatus}>
                 Load challenge
               </button>
             </form>
           )}
           {challengeError && <p className="error">{challengeError}</p>}
+          {invalidLinkedPlaylist && <p className="error" role="alert">The shared YouTube playlist ID is invalid. Enter the playlist separately.</p>}
         </div>
 
         {mismatch && challenge && (

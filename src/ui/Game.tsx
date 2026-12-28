@@ -226,7 +226,6 @@ export function Game({ session, adapter, onFinished }: Props) {
           <p>
             {session.settings.clipSec}s clip · {session.settings.windowSec}s to guess. The clock starts when the music does.
           </p>
-          {session.playlist.source === 'youtube' && <p className="hint">The YouTube player below can show the answer.</p>}
           <button type="button" className="primary big" autoFocus onClick={() => void begin()}>
             ▶ Start song {session.index + 1}
           </button>

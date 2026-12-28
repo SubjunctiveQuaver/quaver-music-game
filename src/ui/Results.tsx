@@ -5,6 +5,7 @@ import type { SongResult } from '../engine/round';
 import { runComparison, runStats, type SavedRun } from '../engine/runArchive';
 import { MAX_POINTS } from '../engine/scoring';
 import { formatDuration, formatPoints, formatSharedSongResult, timeBar } from '../engine/timeBar';
+import { challengeLink } from './challengeLink';
 import { FriendComparison } from './FriendComparison';
 import { describeSettings } from './Setup';
 import { TimeBar } from './TimeBar';
@@ -41,8 +42,6 @@ export function Results({ run, onReplay, onPlayAgain, onSetup, onHistory }: Prop
   const decoded = decodeChallenge(code);
   if (!decoded.ok) return <div className="card"><p role="alert">{decoded.error}</p><button onClick={onHistory}>Recent runs</button></div>;
   const { settings } = decoded.challenge;
-  const link = new URL(window.location.href);
-  link.hash = `challenge=${code}`;
   const comparison = runComparison(run, settings.windowSec);
   const vsCode = comparisonLine(comparison);
 
@@ -148,10 +147,20 @@ export function Results({ run, onReplay, onPlayAgain, onSetup, onHistory }: Prop
           <button type="button" className="secondary" onClick={() => void copy(code, 'Code')}>
             Copy challenge code
           </button>
-          <button type="button" className="secondary" onClick={() => void copy(link.href, 'Link')}>
+          <button type="button" className="secondary" onClick={() => void copy(challengeLink(window.location.href, code), 'Link')}>
             Copy challenge link
           </button>
+          {run.youtubeListId && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => void copy(challengeLink(window.location.href, code, run.youtubeListId), 'Link with playlist')}
+            >
+              Copy challenge link with playlist
+            </button>
+          )}
         </div>
+        {run.youtubeListId && <p className="hint">Including the playlist shares its link, even if it is unlisted.</p>}
         {copied && <p className="status">{copied}</p>}
       </section>
 
