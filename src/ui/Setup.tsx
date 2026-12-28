@@ -304,6 +304,14 @@ export function Setup(props: Props) {
           </button>
         )}
       </section>
+      <section className="card">
+        <h2>Where Quaver began</h2>
+        <p>
+          Quaver grew out of a game played by Melbourne High School students who raced to name songs from a playlist
+          of music they knew in common. It’s still about testing how well you know the music you love, from familiar
+          favourites to deep cuts.
+        </p>
+      </section>
     </div>
   );
 }

@@ -1,19 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Challenge } from '../engine/challenge';
+import { decodeChallenge, playlistFingerprint, type Challenge } from '../engine/challenge';
 import { generateSeed } from '../engine/rng';
+import { decodeRunArchive, encodeRunArchive, mergeRuns, snapshotRun, type SavedRun } from '../engine/runArchive';
 import { GameSession } from '../engine/session';
 import type { GameSettings } from '../engine/settings';
-import type { Playlist, SourceKind } from '../engine/types';
+import { playableSongs, type Playlist, type SourceKind } from '../engine/types';
 import { demoPlaylist } from '../import/songList';
 import { ToneAdapter, type ToneSimulation } from '../playback/tone';
 import { YouTubeAdapter } from '../playback/youtube';
 import { Game } from './Game';
+import { RecentRuns } from './RecentRuns';
 import { Results } from './Results';
 import { Setup } from './Setup';
 import { loadState, saveState } from './storage';
 import { YouTubePanel } from './YouTubePanel';
 
-type Screen = 'setup' | 'game' | 'results';
+type Screen = 'setup' | 'game' | 'results' | 'history' | 'saved-result';
+const RUNS_KEY = 'quaver-runs-v1';
+
+function loadRuns(): { runs: SavedRun[]; error: string; unreadable: boolean } {
+  try {
+    const raw = localStorage.getItem(RUNS_KEY);
+    if (raw === null) return { runs: [], error: '', unreadable: false };
+    const saved = decodeRunArchive(raw);
+    return saved.ok
+      ? { runs: saved.runs, error: '', unreadable: false }
+      : { runs: [], error: `Couldn’t load saved runs: ${saved.error}`, unreadable: true };
+  } catch {
+    return { runs: [], error: 'This browser blocked access to saved runs.', unreadable: true };
+  }
+}
 
 function challengeFromHash(): string {
   const match = /[#&]challenge=([^&]+)/.exec(window.location.hash);
@@ -45,6 +61,9 @@ export default function App() {
   const [session, setSession] = useState<GameSession | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
   const [screen, setScreen] = useState<Screen>('setup');
+  const [setupNotice, setSetupNotice] = useState('');
+  const [archive, setArchive] = useState(loadRuns);
+  const [run, setRun] = useState<SavedRun | null>(null);
   const initialChallengeText = useMemo(challengeFromHash, []);
 
   useEffect(() => {
@@ -57,12 +76,62 @@ export default function App() {
   const youtubeAdapter = useMemo(() => new YouTubeAdapter(), []);
 
   const play = (playlist: Playlist, s: GameSettings, seed: string, possiblyDifferent: boolean) => {
+    setSetupNotice('');
     setSession(new GameSession(playlist, s, seed, { possiblyDifferent }));
     setSessionKey((k) => k + 1);
     setScreen('game');
   };
 
   const playlist = source === 'tone' ? tonePlaylist : youtubePlaylist;
+
+  const playAgain = (p: Playlist, s: GameSettings) => {
+    setChallenge(null);
+    setOwnSettings(null);
+    setSettings(s);
+    play(p, s, generateSeed(), false);
+  };
+
+  const playSavedRun = (saved: SavedRun) => {
+    const decoded = decodeChallenge(saved.code);
+    if (!decoded.ok) {
+      setSetupNotice(decoded.error);
+      setScreen('setup');
+      return;
+    }
+    const savedPlaylist = saved.source === 'tone' ? tonePlaylist : youtubePlaylist;
+    const { settings: savedSettings, fingerprint } = decoded.challenge;
+    setSource(saved.source);
+    if (savedPlaylist && playlistFingerprint(savedPlaylist, playableSongs(savedPlaylist)) === fingerprint) {
+      playAgain(savedPlaylist, savedSettings);
+      return;
+    }
+    setChallenge(null);
+    setOwnSettings(null);
+    setSettings(savedSettings);
+    setSetupNotice('The saved settings are ready. Load the original playlist or choose another to play again.');
+    setScreen('setup');
+  };
+
+  const storeRuns = (runs: SavedRun[]) => {
+    try {
+      localStorage.setItem(RUNS_KEY, encodeRunArchive(runs));
+      setArchive({ runs, error: '', unreadable: false });
+      return true;
+    } catch {
+      setArchive({ ...archive, error: 'Couldn’t save recent runs in this browser. Your saved archive was not changed.' });
+      return false;
+    }
+  };
+
+  const finish = (finished: GameSession) => {
+    const saved = snapshotRun(finished);
+    const runs = mergeRuns(archive.runs, [saved]);
+    if (archive.unreadable || !storeRuns(runs)) {
+      setArchive({ ...archive, runs, error: 'Recent runs couldn’t be saved automatically. You can export the runs shown here before closing Quaver.' });
+    }
+    setRun(saved);
+    setScreen('results');
+  };
 
   return (
     <div className={source === 'youtube' ? 'app with-player' : 'app'}>
@@ -74,45 +143,67 @@ export default function App() {
       </header>
 
       <main>
+        {archive.error && (screen === 'history' || screen === 'results') && <p className="error" role="alert">{archive.error}</p>}
         {screen === 'setup' && (
-          <Setup
-            source={source}
-            onSource={setSource}
-            tonePlaylist={tonePlaylist}
-            onTonePlaylist={setTonePlaylist}
-            youtubePlaylist={youtubePlaylist}
-            onYoutubePlaylist={setYoutubePlaylist}
-            youtubeUrl={youtubeUrl}
-            onYoutubeUrl={setYoutubeUrl}
-            settings={settings}
-            onSettings={setSettings}
-            simulation={simulation}
-            onSimulation={setSimulation}
-            challenge={challenge}
-            onChallenge={applyChallenge}
-            initialChallengeText={initialChallengeText}
-            onStart={(seed, possiblyDifferent) => playlist && play(playlist, settings, seed, possiblyDifferent)}
-          />
+          <>
+            <div className="row"><button type="button" className="secondary" onClick={() => setScreen('history')}>Recent runs</button></div>
+            {setupNotice && <p className="banner" role="status">{setupNotice}</p>}
+            <Setup
+              source={source}
+              onSource={setSource}
+              tonePlaylist={tonePlaylist}
+              onTonePlaylist={setTonePlaylist}
+              youtubePlaylist={youtubePlaylist}
+              onYoutubePlaylist={setYoutubePlaylist}
+              youtubeUrl={youtubeUrl}
+              onYoutubeUrl={setYoutubeUrl}
+              settings={settings}
+              onSettings={setSettings}
+              simulation={simulation}
+              onSimulation={setSimulation}
+              challenge={challenge}
+              onChallenge={applyChallenge}
+              initialChallengeText={initialChallengeText}
+              onStart={(seed, possiblyDifferent) => playlist && play(playlist, settings, seed, possiblyDifferent)}
+            />
+          </>
         )}
         {screen === 'game' && session && (
           <Game
             key={sessionKey}
             session={session}
             adapter={session.playlist.source === 'youtube' ? youtubeAdapter : toneAdapter}
-            onFinished={() => setScreen('results')}
+            onFinished={() => finish(session)}
           />
         )}
-        {screen === 'results' && session && (
+        {screen === 'results' && session && run && (
           <Results
-            session={session}
+            key={run.id}
+            run={run}
             onReplay={() => play(session.playlist, session.settings, session.seed, session.possiblyDifferent)}
-            onNewRound={() => {
-              // A new round keeps the challenge's settings, which become your own.
-              setChallenge(null);
-              setOwnSettings(null);
-              play(session.playlist, session.settings, generateSeed(), false);
-            }}
+            onPlayAgain={() => playAgain(session.playlist, session.settings)}
             onSetup={() => setScreen('setup')}
+            onHistory={() => setScreen('history')}
+          />
+        )}
+        {screen === 'history' && (
+          <RecentRuns
+            runs={archive.runs}
+            onChange={(runs) => {
+              if (archive.unreadable && !window.confirm('Quaver could not read the saved archive. Saving these changes may overwrite it. Continue?')) return false;
+              return storeRuns(runs);
+            }}
+            onOpen={(saved) => { setRun(saved); setScreen('saved-result'); }}
+            onBack={() => setScreen('setup')}
+          />
+        )}
+        {screen === 'saved-result' && run && (
+          <Results
+            key={run.id}
+            run={run}
+            onPlayAgain={() => playSavedRun(run)}
+            onSetup={() => setScreen('setup')}
+            onHistory={() => setScreen('history')}
           />
         )}
       </main>

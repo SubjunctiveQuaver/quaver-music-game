@@ -35,7 +35,7 @@ describe('SongRound clock', () => {
     expect(r.guess('paper lanterns', 6000)).toBe('artist');
     r.tick(30000);
     expect(r.phase).toBe('timeout');
-    expect(r.result()?.points).toBe(200);
+    expect(r.result()).toMatchObject({ points: 200, elapsedMs: 30000 });
   });
 });
 
@@ -104,6 +104,36 @@ describe('GameSession.endRun', () => {
     expect(session.endedEarly).toBe(true);
     expect(session.results()).toEqual([expect.objectContaining({ ending: 'skipped', points: 200 })]);
     expect(session.totalPoints).toBe(200);
+    expect(session.totalGuessingMs).toBe(7000);
+  });
+
+  it('sums only guessing-clock time through solves, skips and failed playback', async () => {
+    const { GameSession } = await import('./session');
+    const { demoPlaylist } = await import('../import/songList');
+    const { DEFAULT_SETTINGS } = await import('./settings');
+    const session = new GameSession(demoPlaylist(), DEFAULT_SETTINGS, 'SEED');
+    const first = session.current;
+    first.start();
+    first.audioStarted(5000);
+    first.audioBuffering(7000);
+    first.audioStarted(12000);
+    expect(first.guess(session.currentSong.title, 13000)).toBe('title');
+
+    session.advance();
+    session.current.start();
+    session.current.audioStarted(20000);
+    session.current.skip(24000);
+
+    session.advance();
+    session.current.start();
+    session.current.audioStarted(30000);
+    session.current.fail('Network error', 31000);
+    session.current.markIncomplete(35000);
+    session.advance();
+    session.endRun(40000);
+
+    expect(session.results().map((r) => r.elapsedMs)).toEqual([3000, 4000, 1000]);
+    expect(session.totalGuessingMs).toBe(8000);
   });
 });
 

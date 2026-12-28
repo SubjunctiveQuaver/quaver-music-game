@@ -16,6 +16,7 @@ export type SubmitOutcome = GuessOutcome | 'close';
 export interface SongResult {
   songId: string;
   ending: SongEnding;
+  elapsedMs: number;
   points: number;
   artistPoints: number | null;
   artistAtMs: number | null;
@@ -144,6 +145,7 @@ export class SongRound {
     return {
       songId: this.songId,
       ending: this.phase as SongEnding,
+      elapsedMs: this.accumulatedMs,
       points: this.points,
       artistPoints: this.artistPoints,
       artistAtMs: this.artistAtMs,
@@ -169,7 +171,7 @@ export class SongRound {
 
   private pauseClock(now: number): void {
     if (this.runningSince === null) return;
-    this.accumulatedMs = Math.min(this.windowMs, this.accumulatedMs + now - this.runningSince);
+    this.accumulatedMs = this.elapsedMs(now);
     this.runningSince = null;
   }
 
