@@ -68,3 +68,11 @@ Open **Recent runs** from setup or results to revisit a run, copy it, or compare
 Quaver saves runs as a versioned JSON archive in browser storage. **Export runs** requests a `quaver-runs.json` download. If the browser or preview doesn't allow downloads, use **Copy backup JSON** and restore it through **Paste backup JSON**.
 
 From any Results screen, **Play again** starts a fresh round with the same settings, and **Back to setup** lets you change them. If a saved run's playlist isn't loaded, **Play again** opens setup with the saved settings so you can choose a playlist or reselect local audio files. The archive saves the results, not the audio files.
+
+## Your stats
+
+Open **Stats** from setup or Recent runs. Music combines Local audio and YouTube; Test tones are separate. Filter by a current named difficulty, or use **All difficulties** to include Custom and older preset timings too.
+
+The distributions show median and average guess time for correct titles, and median and average points per played song. The bars count songs: shorter guess times use narrower bands, and zero points has its own band. Points include artist credit and zero-point misses. Skips and timeouts count against your title solve rate; incomplete and unplayed songs don't count. The **Over time** charts show average points, median solve time, and solve rate both for each run and cumulatively across all matching songs played so far. Each chart's expandable table shows the latest 20 matching runs first, with a button to reveal older runs. This doesn't limit the charts or cumulative totals.
+
+**Fastest artists** ranks artists by median title solve time after at least three distinct songs by that artist are solved. Explicit `feat.`, `ft.`, `featuring`, and semicolon-separated credits count toward each artist's stats. You can also guess any credited artist for the song's one-time artist credit. Use semicolons in the song editor to clarify separate credits; commas, `&`, and “and” are kept as part of the name.

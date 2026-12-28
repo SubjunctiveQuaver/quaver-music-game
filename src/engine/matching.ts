@@ -1,3 +1,5 @@
+import { artistCredits } from './artistCredits';
+
 /** British/American and other common spelling variants, mapped to one form. */
 const SPELLING: Record<string, string> = {
   saviour: 'savior', colour: 'color', colours: 'colors', favourite: 'favorite', honour: 'honor',
@@ -270,8 +272,11 @@ export function createSongMatcher(song: {
   titleAliases: string[];
   artistAliases: string[];
 }): SongMatcher {
+  const credits = artistCredits(song.artist, song.title).filter((credit) => credit !== song.artist.trim());
   return {
     title: createNameMatcher(song.title, song.titleAliases),
-    artist: song.artist.trim() ? createNameMatcher(song.artist, song.artistAliases) : NO_MATCH,
+    artist: song.artist.trim() || credits.length
+      ? createNameMatcher(song.artist, [...song.artistAliases, ...credits])
+      : NO_MATCH,
   };
 }

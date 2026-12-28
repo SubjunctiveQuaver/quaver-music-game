@@ -6,12 +6,13 @@ interface Props {
   runs: SavedRun[];
   onChange(runs: SavedRun[]): boolean;
   onOpen(run: SavedRun): void;
+  onStats(): void;
   onBack(): void;
 }
 
 const formatDate = (time: number) => new Date(time).toLocaleString();
 
-export function RecentRuns({ runs, onChange, onOpen, onBack }: Props) {
+export function RecentRuns({ runs, onChange, onOpen, onStats, onBack }: Props) {
   const [pending, setPending] = useState<SavedRun[] | null>(null);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
@@ -103,6 +104,7 @@ export function RecentRuns({ runs, onChange, onOpen, onBack }: Props) {
       ) : <p>No saved runs yet.</p>}
       <div className="row">
         <button type="button" className="secondary" disabled={!runs.length} onClick={exportRuns}>Export runs</button>
+        <button type="button" className="secondary" onClick={onStats}>Stats</button>
         <button type="button" className="secondary" onClick={onBack}>Back to setup</button>
       </div>
       {backup && (

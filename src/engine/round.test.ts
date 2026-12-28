@@ -40,6 +40,23 @@ describe('SongRound clock', () => {
 });
 
 describe('SongRound scoring', () => {
+  it('accepts a featured artist but awards only one artist credit per song', () => {
+    const matcher = createSongMatcher({
+      ...song, title: `${song.title} (feat. Meadow Lines)`, artist: 'Paper Lanterns; Earth, Wind & Fire',
+      artistAliases: ['Lanterns'],
+    });
+    expect(matcher.artist.matches('Lanterns')).toBe(true);
+    expect(matcher.artist.matches('Earth Wind and Fire')).toBe(true);
+    expect(matcher.artist.matches('Earth')).toBe(false);
+    const round = new SongRound('s1', 30, matcher);
+    round.start();
+    round.audioStarted(0);
+    expect(round.guess('Meadow Lines', 3000)).toBe('artist');
+    expect(round.guess('Paper Lanterns', 4000)).toBe('none');
+    expect(round.artistPoints).toBe(225);
+    expect(round.guess(song.title, 5000)).toBe('title');
+  });
+
   it('keeps locked artist credit when a late title is worth less', () => {
     const r = startedAt(0);
     expect(r.guess('Paper Lanterns', 6000)).toBe('artist');
