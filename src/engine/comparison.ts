@@ -3,8 +3,9 @@ import { shortHash } from './rng';
 import type { SongResult } from './round';
 import type { GameSession } from './session';
 
-export const TIE_MARGIN_MS = 200;
-const PREFIX = 'Quaver H2H2:';
+export const TIE_MARGIN_MS = 100;
+const PREFIX = 'Quaver H2H:';
+const PREVIOUS_PACKED_PREFIX = 'Quaver H2H2:';
 const LEGACY_PREFIX = 'Quaver H2H1:';
 const NON_SOLVES = ['timeout', 'skipped', 'incomplete', 'unplayed'] as const;
 const FIRST_NON_SOLVE = 65532;
@@ -67,11 +68,11 @@ function outcome(yours: ComparisonEntry, theirs: ComparisonEntry): Outcome {
 
 export function compareResults(run: ComparisonRun, pasted: string): Comparison {
   const lines = pasted.split(/\r?\n/).map((line) => line.trim())
-    .filter((line) => line.startsWith(PREFIX) || line.startsWith(LEGACY_PREFIX));
+    .filter((line) => [PREFIX, PREVIOUS_PACKED_PREFIX, LEGACY_PREFIX].some((prefix) => line.startsWith(prefix)));
   if (!lines.length) return { ok: false, error: 'No compatible comparison data found. Ask your friend to use Copy results in the current Quaver.' };
   if (lines.length !== 1) return { ok: false, error: 'Paste results from just one friend run at a time.' };
 
-  const match = /^([0-9a-f]{8}) (\S+)$/.exec(lines[0].slice(PREFIX.length).trim());
+  const match = /^([0-9a-f]{8}) (\S+)$/.exec(lines[0].slice(lines[0].indexOf(':') + 1).trim());
   if (!match) return { ok: false, error: 'The comparison line is damaged. Ask your friend to copy their results again.' };
   if (match[1] !== run.planKey) return { ok: false, error: 'These results are from a different round. Play the same challenge with the same playlist.' };
 

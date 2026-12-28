@@ -4,7 +4,7 @@ import { comparisonLine } from '../engine/comparison';
 import type { SongResult } from '../engine/round';
 import { runComparison, runStats, type SavedRun } from '../engine/runArchive';
 import { MAX_POINTS } from '../engine/scoring';
-import { formatDuration, formatPoints, timeBar } from '../engine/timeBar';
+import { formatDuration, formatPoints, formatSharedSongResult, timeBar } from '../engine/timeBar';
 import { FriendComparison } from './FriendComparison';
 import { describeSettings } from './Setup';
 import { TimeBar } from './TimeBar';
@@ -56,6 +56,7 @@ export function Results({ run, onReplay, onPlayAgain, onSetup, onHistory }: Prop
     timeSummary,
     ...(run.endedEarly ? [`Ended early after ${stats.played} of ${rows.length} songs`] : []),
     ...(run.possiblyDifferent ? ['Possibly different round (playlist differed)'] : []),
+    ...rows.map(({ result }, i) => `${i + 1}. ${formatSharedSongResult(result, settings.windowSec)}`),
     `Challenge: ${code}`,
     vsCode,
   ].join('\n');
@@ -130,7 +131,7 @@ export function Results({ run, onReplay, onPlayAgain, onSetup, onHistory }: Prop
       <section className="share">
         <h3>Share</h3>
         <p className="hint">
-          Copy results shares a short, spoiler-free summary with the millisecond-precision VS code included.
+          Copy results shares the colour bars, solve times and points without song names. It includes the millisecond-precision VS code.
           Friends can paste the whole message or just the VS code to compare. To play, they need{' '}
           {run.source === 'local' ? 'the same audio files' : run.source === 'youtube' ? 'the same playlist link' : 'the same playlist'}.
         </p>

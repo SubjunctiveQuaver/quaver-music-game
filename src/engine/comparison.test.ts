@@ -36,16 +36,16 @@ function forComparison(session: GameSession): ComparisonRun {
 
 describe('friend comparison', () => {
   it('compares only accepted title times, including the exact tie boundary and unavailable songs', () => {
-    const yours = play([1000, 1201, 1200, 28000, 'artist only', 'timeout', 'incomplete', 3000]);
-    const theirs = play([1201, 1000, 1000, 'artist only', 28000, 'skipped', 1000]);
+    const yours = play([1000, 1101, 1100, 28000, 'artist only', 'timeout', 'incomplete', 3000]);
+    const theirs = play([1101, 1000, 1000, 'artist only', 28000, 'skipped', 1000]);
     const line = comparisonLine(forComparison(theirs));
     expect(line).not.toContain(theirs.currentSong.title);
     const comparison = compareResults(forComparison(yours), `Quaver: 1,000 points\r\n${line}\r\n`);
     expect(comparison).toMatchObject({
       ok: true,
-      sharedSolves: { count: 3, yoursMs: 3401, theirsMs: 3201 },
+      sharedSolves: { count: 3, yoursMs: 3201, theirsMs: 3101 },
       rounds: [
-        { yours: 1000, theirs: 1201, outcome: 'you' },
+        { yours: 1000, theirs: 1101, outcome: 'you' },
         { outcome: 'friend' },
         { outcome: 'tie' },
         { outcome: 'you' },
@@ -83,6 +83,8 @@ describe('friend comparison', () => {
   it('rejects old summaries and malformed results rather than awarding wins', () => {
     const run = forComparison(play([500]));
     const line = comparisonLine(run);
+    expect(line).toMatch(/^Quaver H2H:/);
+    expect(compareResults(run, line.replace('H2H:', 'H2H2:'))).toEqual(compareResults(run, line));
     expect(compareResults(run, 'Quaver: 1,000 points')).toMatchObject({ ok: false, error: expect.stringContaining('Copy results') });
     expect(compareResults(run, line.slice(0, -1))).toMatchObject({ ok: false, error: expect.stringContaining('number of songs') });
     const legacy = `Quaver H2H1: ${run.planKey} ${['500', ...run.results.slice(1).map(() => 'unplayed')].join(',')}`;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SongResult } from './round';
 import { DEFAULT_SETTINGS, validateSettings, withCustomClip, withCustomWindow, withDifficulty } from './settings';
-import { formatPoints, timeBar, timeBarEmoji } from './timeBar';
+import { formatPoints, formatSharedSongResult, timeBar, timeBarEmoji } from './timeBar';
 
 describe('settings', () => {
   it('has valid presets, including Hardcore 1/15 and Impossible 0.5/15', () => {
@@ -40,6 +40,13 @@ describe('time bars', () => {
     const artistOnly: SongResult = { ...solved(0), ending: 'timeout', titleAtMs: null, artistPoints: 190 };
     expect(timeBarEmoji(timeBar(artistOnly, 30))).toBe('⬛⬛⬛⬛⬛⬛');
     expect(timeBarEmoji(timeBar(null, 30))).toBe('⬛⬛⬛⬛⬛⬛');
+  });
+
+  it('shares colour bars and solve times, but never shows a skip time', () => {
+    const title = { ...solved(12600), points: 580 };
+    const skip: SongResult = { ...title, ending: 'skipped', titleAtMs: null, artistPoints: 175, points: 175 };
+    expect(formatSharedSongResult(title, 30)).toBe('🟨🟨🟨🟨⬛⬛ 12.6s · 580');
+    expect(formatSharedSongResult(skip, 30)).toBe('⬛⬛⬛⬛⬛⬛ skipped · 🎤 artist · 175');
   });
 
   it('formats points with thousands separators', () => {
