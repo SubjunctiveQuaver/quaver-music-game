@@ -30,13 +30,13 @@ Open the address it prints in your browser. Press `Ctrl+C` in the terminal to st
 
 Always open Quaver over `http://` or `https://`. YouTube refuses to embed in a page opened directly as a file.
 
-## Publishing to GitHub Pages
+## Publishing under Forms and Formations
 
-1. In the game repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-2. Merge into `main`. The **Deploy GitHub Pages** workflow installs dependencies, runs tests, and publishes `dist/`.
-3. Check [the game site](https://subjunctivequaver.github.io/quaver-music-game/): play a round with local audio and open a copied challenge link. Once the site works, link to it from Forms and Formations.
+1. The **Build Quaver for Forms and Formations** workflow runs tests and uploads a `quaver-music-game` artifact containing the built `index.html` and `assets/`. The game repository does not deploy directly to Pages.
+2. Include the artifact's contents under `apps/quaver-music-game/` in the blog's normal build output, without replacing any other blog files. Do not copy files directly to the blog's `gh-pages` branch: the next blog deployment replaces that branch's contents.
+3. Check [the game site](https://subjunctivequaver.github.io/apps/quaver-music-game/): play a round with local audio and open a copied challenge link. Once the site works, link to it from the blog.
 
-To check the Pages build locally, run `npm.cmd run build -- --base=/quaver-music-game/`, then `npm.cmd run preview -- --base=/quaver-music-game/` and open the project path printed by Vite. Builds without `--base` still serve from the root.
+To check the blog build locally, run `npm.cmd run build -- --base=/apps/quaver-music-game/`, then `npm.cmd run preview -- --base=/apps/quaver-music-game/` and open the project path printed by Vite. Builds without `--base` still serve from the root.
 
 ## Project layout
 
