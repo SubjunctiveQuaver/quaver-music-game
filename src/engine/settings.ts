@@ -16,8 +16,8 @@ export const PRESETS: Record<PresetId, { label: string; clipSec: number; windowS
   easy: { label: 'Easy', clipSec: 30, windowSec: 60 },
   medium: { label: 'Medium', clipSec: 15, windowSec: 30 },
   hard: { label: 'Hard', clipSec: 5, windowSec: 30 },
-  hardcore: { label: 'Hardcore', clipSec: 1, windowSec: 15 },
-  impossible: { label: 'Impossible', clipSec: 0.5, windowSec: 15 },
+  hardcore: { label: 'Hardcore', clipSec: 2, windowSec: 15 },
+  impossible: { label: 'Impossible', clipSec: 1, windowSec: 15 },
 };
 
 export const PRESET_ORDER: PresetId[] = ['peaceful', 'easy', 'medium', 'hard', 'hardcore', 'impossible'];
@@ -53,6 +53,16 @@ export function withDifficulty(settings: GameSettings, difficulty: DifficultyId)
   if (difficulty === 'custom') return { ...settings, difficulty };
   const preset = PRESETS[difficulty];
   return { ...settings, difficulty, clipSec: preset.clipSec, windowSec: preset.windowSec };
+}
+
+export function upgradeLegacyPreset(settings: GameSettings): GameSettings {
+  const { difficulty, clipSec, windowSec } = settings;
+  if (windowSec === 15 && (
+    (difficulty === 'hardcore' && clipSec === 1) || (difficulty === 'impossible' && clipSec === 0.5)
+  )) {
+    return withDifficulty(settings, difficulty);
+  }
+  return settings;
 }
 
 function clampWindow(value: number): number {

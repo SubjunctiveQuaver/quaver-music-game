@@ -36,9 +36,10 @@ export function formatSharedSongResult(result: SongResult | null, windowSec: num
   const bar = timeBarEmoji(timeBar(result, windowSec));
   if (!result) return `${bar} not played`;
   const points = formatPoints(result.points);
-  if (result.ending === 'solved') return `${bar} ${(result.elapsedMs / 1000).toFixed(1)}s · ${points}`;
+  const elapsed = `${(result.elapsedMs / 1000).toFixed(1)}s`;
+  if (result.ending === 'solved') return `${bar} ${elapsed} · ${points}`;
   const artist = result.artistPoints === null ? '' : ' · 🎤 artist';
-  const ending = result.ending === 'timeout' ? 'time up' : result.ending;
+  const ending = result.ending === 'timeout' ? 'time up' : result.ending === 'skipped' ? `skipped at ${elapsed}` : result.ending;
   return `${bar} ${ending}${artist} · ${points}`;
 }
 

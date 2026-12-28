@@ -4,9 +4,10 @@ import { DEFAULT_SETTINGS, validateSettings, withCustomClip, withCustomWindow, w
 import { formatPoints, formatSharedSongResult, timeBar, timeBarEmoji } from './timeBar';
 
 describe('settings', () => {
-  it('has valid presets, including Hardcore 1/15 and Impossible 0.5/15', () => {
-    expect(withDifficulty(DEFAULT_SETTINGS, 'hardcore')).toMatchObject({ clipSec: 1, windowSec: 15 });
-    expect(withDifficulty(DEFAULT_SETTINGS, 'impossible')).toMatchObject({ clipSec: 0.5, windowSec: 15 });
+  it('keeps Hard at 5/30 and gives Hardcore and Impossible 2s and 1s clips', () => {
+    expect(withDifficulty(DEFAULT_SETTINGS, 'hard')).toMatchObject({ clipSec: 5, windowSec: 30 });
+    expect(withDifficulty(DEFAULT_SETTINGS, 'hardcore')).toMatchObject({ clipSec: 2, windowSec: 15 });
+    expect(withDifficulty(DEFAULT_SETTINGS, 'impossible')).toMatchObject({ clipSec: 1, windowSec: 15 });
     for (const d of ['peaceful', 'easy', 'medium', 'hard', 'hardcore', 'impossible'] as const) {
       expect(validateSettings(withDifficulty(DEFAULT_SETTINGS, d))).toEqual([]);
     }
@@ -42,11 +43,13 @@ describe('time bars', () => {
     expect(timeBarEmoji(timeBar(null, 30))).toBe('⬛⬛⬛⬛⬛⬛');
   });
 
-  it('shares colour bars and solve times, but never shows a skip time', () => {
+  it('shares solve and skip times, keeping any artist points on skips', () => {
     const title = { ...solved(12600), points: 580 };
-    const skip: SongResult = { ...title, ending: 'skipped', titleAtMs: null, artistPoints: 175, points: 175 };
+    const skip: SongResult = { ...solved(8153), ending: 'skipped', titleAtMs: null };
     expect(formatSharedSongResult(title, 30)).toBe('🟨🟨🟨🟨⬛⬛ 12.6s · 580');
-    expect(formatSharedSongResult(skip, 30)).toBe('⬛⬛⬛⬛⬛⬛ skipped · 🎤 artist · 175');
+    expect(formatSharedSongResult(skip, 30)).toBe('⬛⬛⬛⬛⬛⬛ skipped at 8.2s · 0');
+    expect(formatSharedSongResult({ ...skip, artistAtMs: 3000, artistPoints: 175, points: 175 }, 30))
+      .toBe('⬛⬛⬛⬛⬛⬛ skipped at 8.2s · 🎤 artist · 175');
   });
 
   it('formats points with thousands separators', () => {

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { demoPlaylist } from '../import/songList';
-import { comparisonLine, compareResults } from './comparison';
+import { decodeChallenge } from './challenge';
+import { comparisonLine, comparisonPlanKey, compareResults } from './comparison';
 import { decodeRunArchive, encodeRunArchive, mergeRuns, runComparison, runStats, snapshotRun } from './runArchive';
 import { GameSession } from './session';
 import { DEFAULT_SETTINGS } from './settings';
@@ -35,4 +36,19 @@ it('merges by run ID without duplicating or overwriting local runs and rejects a
   expect(mergeRuns([first], [later, { ...first, endedEarly: false }])).toEqual([later, first]);
   expect(decodeRunArchive(encodeRunArchive([first]).replace(first.planKey, 'invalid!'))).toMatchObject({ ok: false });
   expect(decodeRunArchive('not json')).toMatchObject({ ok: false });
+});
+
+it('restores a legacy Impossible run and replays it with its original clip and VS identity', () => {
+  const playlist = demoPlaylist();
+  const original = new GameSession(playlist, { ...DEFAULT_SETTINGS, difficulty: 'impossible', clipSec: 0.5, windowSec: 15 }, 'SEED');
+  original.endRun(0);
+  const run = snapshotRun(original);
+  expect(decodeRunArchive(encodeRunArchive([run]))).toEqual({ ok: true, runs: [run] });
+
+  const decoded = decodeChallenge(run.code);
+  if (!decoded.ok) throw new Error(decoded.error);
+  const replay = new GameSession(playlist, decoded.challenge.settings, decoded.challenge.seed);
+  expect(replay.settings.clipSec).toBe(0.5);
+  expect(replay.plan).toEqual(original.plan);
+  expect(comparisonPlanKey(replay)).toBe(run.planKey);
 });

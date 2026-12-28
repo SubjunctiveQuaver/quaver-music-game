@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, validateSettings, type GameSettings } from '../engine/settings';
+import { DEFAULT_SETTINGS, upgradeLegacyPreset, validateSettings, type GameSettings } from '../engine/settings';
 import type { Playlist, SourceKind } from '../engine/types';
 import type { ToneSimulation } from '../playback/tone';
 
@@ -25,7 +25,8 @@ export function loadState(): StoredState {
   } catch {
     raw = {};
   }
-  const settings = raw.settings && validateSettings(raw.settings).length === 0 ? raw.settings : DEFAULT_SETTINGS;
+  const savedSettings = raw.settings && upgradeLegacyPreset(raw.settings);
+  const settings = savedSettings && validateSettings(savedSettings).length === 0 ? savedSettings : DEFAULT_SETTINGS;
   return {
     source: raw.source === 'youtube' || raw.source === 'local' ? raw.source : 'tone',
     settings,
