@@ -16,6 +16,7 @@ Update this when a block starts or finishes. Add a dated handover entry (newest 
 ### 2026-12-28 – Docs reorganised
 - `README.md` now describes the game only. Running, testing, project layout and Git instructions moved to `DEVELOPING.md`.
 - This file was renamed from `status.md` to fit the numbered planning files.
+- The original handoff, `planning/Quaver - Copilot handoff 2026-12-02.md`, moved to `planning/2026-12-02_v1.0/00-overview.md` in the same format, marked superseded, with a table of how its open questions were settled.
 
 ### 2026-12-28 – Git and GitHub
 - Repository: https://github.com/SubjunctiveQuaver/quaver-music-game (public, branch `main`).

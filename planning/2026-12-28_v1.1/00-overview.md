@@ -41,4 +41,4 @@ When a block is finished, update its row in `02-status-and-handover.md`, add a d
 
 ## Planning folder convention
 
-Each round of work gets a folder `planning/<YYYY-MM-DD>_v<version>/` (date started). Inside: `00-overview.md`, `01-decisions.md`, `02-status-and-handover.md`, then block briefs numbered `10-`, `20-`, …. Start a new folder for the next version, carrying `01-decisions.md` forward.
+Each round of work gets a folder `planning/<YYYY-MM-DD>_v<version>/` (date started). The original pre-build handoff is `planning/2026-12-02_v1.0/00-overview.md`. Inside: `00-overview.md`, `01-decisions.md`, `02-status-and-handover.md`, then block briefs numbered `10-`, `20-`, …. Start a new folder for the next version, carrying `01-decisions.md` forward.
