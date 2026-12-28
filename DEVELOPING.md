@@ -30,6 +30,14 @@ Open the address it prints in your browser. Press `Ctrl+C` in the terminal to st
 
 Always open Quaver over `http://` or `https://`. YouTube refuses to embed in a page opened directly as a file.
 
+## Publishing to GitHub Pages
+
+1. In the game repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Merge into `main`. The **Deploy GitHub Pages** workflow installs dependencies, runs tests, and publishes `dist/`.
+3. Check [the game site](https://subjunctivequaver.github.io/quaver-music-game/): play a round with local audio and open a copied challenge link. Once the site works, link to it from Forms and Formations.
+
+To check the Pages build locally, run `npm.cmd run build -- --base=/quaver-music-game/`, then `npm.cmd run preview -- --base=/quaver-music-game/` and open the project path printed by Vite. Builds without `--base` still serve from the root.
+
 ## Project layout
 
 | Folder | Contents |

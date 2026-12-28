@@ -38,13 +38,13 @@ Quaver grew out of a game played by Melbourne High School students who raced to 
 
 ## Song sources
 
-- **Test tones:** generated melodies for fictional songs, or your own `Title - Artist` list. Developer options can simulate buffering or a failed load.
-- **Local audio:** select audio files you have permission to use. Quaver prefers embedded title and artist tags, falling back to a filename like `Title - Artist.mp3` for missing tags. You can correct the answers in the song list. Quaver has no fixed local song-count limit, but large selections can take longer to scan and are subject to browser and device limits. A new selection replaces the previous one. There is no visible player during a round. Files and edits stay in the current tab and are not uploaded or saved after a reload.
-- **YouTube playlist:** paste a playlist link.
+- **Local audio (recommended):** select audio files you have permission to use. Quaver prefers embedded title and artist tags, falling back to a filename like `Title - Artist.mp3` for missing tags. You can correct the answers in the song list. Quaver has no fixed local song-count limit, but large selections can take longer to scan and are subject to browser and device limits. A new selection replaces the previous one. There is no visible player during a round. Files and edits stay in the current tab and are not uploaded or saved after a reload.
+- **YouTube playlist (work in progress):** paste a playlist link to try experimental YouTube playback.
   - Video IDs come from the official IFrame Player API.
   - Title and artist suggestions come from YouTube's public oEmbed endpoint. If that's blocked, type the details in the song list or fill them in bulk.
   - Review and correct the song list before playing.
   - The uncovered 200 × 200 player sits below the game and can scroll out of view. It can still show the answer if you look at it.
+- **Test tones:** turn on **Debug mode** at the bottom of setup to try generated melodies for fictional songs or your own `Title - Artist` list. You can simulate buffering or a failed load. Debug mode resets on reload.
 
 ## Challenges
 
