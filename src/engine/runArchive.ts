@@ -86,6 +86,11 @@ function isSavedRun(value: unknown): value is SavedRun {
     && (row.result === null || isResult(row.result, challenge.challenge.settings.windowSec * 1000)));
 }
 
+export function runArchiveFilename(exportedAt: Date): string {
+  const timestamp = exportedAt.toISOString().slice(0, 19).replace('T', '_').replace(/:/g, '-');
+  return `quaver-music-game-results-export_${timestamp}Z.json`;
+}
+
 export function encodeRunArchive(runs: SavedRun[]): string {
   return JSON.stringify({ format: 'quaver-runs', version: 1, runs });
 }
