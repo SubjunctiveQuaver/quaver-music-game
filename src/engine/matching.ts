@@ -202,7 +202,7 @@ export type Verdict = 'accept' | 'close' | 'miss';
 export interface NameMatcher {
   /** Exact match (after normalization). Safe to run on every keystroke. */
   matches(input: string): boolean;
-  /** Fuller check for a submitted answer (Enter), including typos and near-misses. */
+  /** Fuller check for a submitted answer (Enter), including initials, typos and near-misses. */
   check(input: string): Verdict;
 }
 
@@ -230,13 +230,14 @@ export function createNameMatcher(name: string, aliases: string[] = []): NameMat
   const matches = (input: string) => {
     const n = normalize(input);
     if (!n) return false;
-    return inputForms(n).some((f) => keys.has(compact(f))) || initials.has(compact(n));
+    return inputForms(n).some((f) => keys.has(compact(f)));
   };
 
   const check = (input: string): Verdict => {
     if (matches(input)) return 'accept';
     const n = normalize(input);
     if (!n) return 'miss';
+    if (initials.has(compact(n))) return 'accept';
     let close = false;
     for (const form of inputForms(n)) {
       const c = compact(form);

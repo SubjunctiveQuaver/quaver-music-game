@@ -30,7 +30,7 @@ The player-facing rules are in `README.md` → "How it plays". This file records
 - Exact (normalized) answers are accepted as you type; typos are never accepted while typing.
 - Enter checks typos: neighbour swap, missed/extra letter, or neighbouring-key slip cost 1; any other wrong letter costs 2. Allowance 1 from 10 letters, 2 from 16. Per-word caps: ≤4 letters swap only, 5–7 letters 1, 8+ 2. No first-letter rule.
 - Enter otherwise says "Close, but not quite" or "Not quite". Wrong Enters cost only time.
-- Initials for names of 3+ words, including every word (TWB = The Wonderful Blood). Ambiguous initials are allowed.
+- Enter checks initials for titles or artists of 3+ words, including every word (TWB = The Wonderful Blood). Ambiguous initials are allowed.
 - Version extras in brackets or after a spaced hyphen are optional.
 
 ## Challenges and sharing

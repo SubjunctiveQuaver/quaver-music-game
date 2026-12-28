@@ -27,6 +27,7 @@ export function Game({ session, adapter, onFinished }: Props) {
   const token = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
+  const endRunDialog = useRef<HTMLDialogElement>(null);
 
   const round = session.current;
   const song = session.currentSong;
@@ -117,9 +118,11 @@ export function Game({ session, adapter, onFinished }: Props) {
   useEffect(() => {
     if (!round.isFinished) return;
     const revealedAt = now();
-    const focusTimer = window.setTimeout(() => nextButton.current?.focus(), REVEAL_KEY_DELAY_MS);
+    const focusTimer = window.setTimeout(() => {
+      if (!endRunDialog.current?.open) nextButton.current?.focus();
+    }, REVEAL_KEY_DELAY_MS);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.repeat || e.target instanceof HTMLButtonElement) return;
+      if (e.key !== 'Enter' || e.repeat || endRunDialog.current?.open || e.target instanceof HTMLButtonElement) return;
       if (now() - revealedAt >= REVEAL_KEY_DELAY_MS) next();
     };
     window.addEventListener('keydown', onKey);
@@ -160,21 +163,33 @@ export function Game({ session, adapter, onFinished }: Props) {
         <span>
           Score <strong>{formatPoints(total)}</strong>
         </span>
-        <button
-          type="button"
-          className="link"
-          onClick={() => {
-            if (window.confirm('End the run now and see your scores? Songs you haven’t finished score 0 (artist points are kept).')) {
+        <button type="button" className="link" onClick={() => endRunDialog.current?.showModal()}>
+          End run
+        </button>
+      </header>
+      <dialog
+        ref={endRunDialog}
+        className="card end-run-dialog"
+        aria-labelledby="end-run-title"
+        aria-describedby="end-run-description"
+      >
+        <h2 id="end-run-title">End the run?</h2>
+        <p id="end-run-description">Unfinished songs score 0, but you keep any artist points.</p>
+        <form method="dialog" className="row">
+          <button type="submit" className="secondary">Keep playing</button>
+          <button
+            type="button"
+            onClick={() => {
               token.current++;
               adapter.stop();
               session.endRun(now());
               onFinished();
-            }
-          }}
-        >
-          End run
-        </button>
-      </header>
+            }}
+          >
+            End run and see scores
+          </button>
+        </form>
+      </dialog>
 
       <div className="progress-strip" aria-label="Your songs so far">
         {session.rounds.map((r, i) => {
@@ -255,8 +270,15 @@ export function Game({ session, adapter, onFinished }: Props) {
             }}
           />
           <p className={feedback === 'Close, but not quite' ? 'feedback close' : 'feedback'} aria-live="polite">
-            {feedback ??
-              'Correct answers are accepted as you type. Unsure of the spelling? Press Enter: 1 typo is OK from 10 letters, 2 from 16.'}
+            {feedback ?? (
+              <>
+                Full answers match as you type.
+                <br />
+                Initials (3+ words): press Enter. Example: TWB for The Wonderful Blood.
+                <br />
+                Unsure of the spelling? Press Enter.
+              </>
+            )}
           </p>
           <div className="row">
             <button type="button" className="secondary" onClick={replay} disabled={!segment.current}>

@@ -51,7 +51,8 @@ describe('SongRound scoring', () => {
   it('awards the later title when it is worth more', () => {
     const r = startedAt(0);
     r.guess('paper lanterns', 6000);
-    r.guess('TWB', 18000);
+    expect(r.guess('TWB', 17000)).toBe('none');
+    expect(r.submit('TWB', 18000)).toBe('title');
     expect(r.phase).toBe('solved');
     expect(r.points).toBe(400);
   });
@@ -74,6 +75,16 @@ describe('SongRound scoring', () => {
 });
 
 describe('SongRound Enter', () => {
+  it('only awards artist initials on Enter', () => {
+    const r = new SongRound('s1', 30, createSongMatcher({ ...song, artist: 'Earth Wind Fire' }));
+    r.start();
+    r.audioStarted(0);
+    expect(r.guess('EWF', 3000)).toBe('none');
+    expect(r.artistPoints).toBeNull();
+    expect(r.submit('EWF', 6000)).toBe('artist');
+    expect(r.artistPoints).toBe(200);
+  });
+
   it('accepts a typo on Enter, scored at that moment, and reports near-misses', () => {
     const r = startedAt(0);
     expect(r.guess('the wonderfull blood', 3000)).toBe('none');
