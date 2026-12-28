@@ -38,6 +38,17 @@ it('merges by run ID without duplicating or overwriting local runs and rejects a
   expect(decodeRunArchive('not json')).toMatchObject({ ok: false });
 });
 
+it('preserves the original YouTube playlist ID while accepting older runs without one', () => {
+  const youtubeListId = 'PLNwH7dk1uNLdz8Xitmd-lRfg3pqrxSFlX';
+  const session = new GameSession({ ...demoPlaylist(), source: 'youtube', youtubeListId }, DEFAULT_SETTINGS, 'SEED');
+  const linked = snapshotRun(session);
+  const legacy = playRun('youtube');
+  expect(linked.youtubeListId).toBe(youtubeListId);
+  expect(legacy.youtubeListId).toBeUndefined();
+  expect(decodeRunArchive(encodeRunArchive([linked, legacy]))).toEqual({ ok: true, runs: mergeRuns([], [linked, legacy]) });
+  expect(decodeRunArchive(encodeRunArchive([{ ...linked, youtubeListId: 'bad/id' }]))).toMatchObject({ ok: false });
+});
+
 it('restores a legacy Impossible run and replays it with its original clip and VS identity', () => {
   const playlist = demoPlaylist();
   const original = new GameSession(playlist, { ...DEFAULT_SETTINGS, difficulty: 'impossible', clipSec: 0.5, windowSec: 15 }, 'SEED');

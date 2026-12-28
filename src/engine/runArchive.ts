@@ -1,3 +1,4 @@
+import { isPlaylistId } from '../import/youtube';
 import { decodeChallenge } from './challenge';
 import { comparisonPlanKey, type ComparisonRun } from './comparison';
 import { generateSeed } from './rng';
@@ -12,18 +13,21 @@ export interface SavedRun {
   code: string;
   planKey: string;
   source: SourceKind;
+  youtubeListId?: string;
   endedEarly: boolean;
   possiblyDifferent: boolean;
   rows: { title: string; artist: string; result: SongResult | null }[];
 }
 
 export function snapshotRun(session: GameSession): SavedRun {
+  const { source, youtubeListId } = session.playlist;
   return {
     id: generateSeed(16),
     finishedAt: Date.now(),
     code: session.challengeCode(),
     planKey: comparisonPlanKey(session),
-    source: session.playlist.source,
+    source,
+    ...(source === 'youtube' && youtubeListId && isPlaylistId(youtubeListId) ? { youtubeListId } : {}),
     endedEarly: session.endedEarly,
     possiblyDifferent: session.possiblyDifferent,
     rows: session.rounds.map((round) => {
@@ -69,10 +73,12 @@ function isResult(value: unknown, windowMs: number): value is SongResult {
 function isSavedRun(value: unknown): value is SavedRun {
   if (!isRecord(value)) return false;
   const { id, finishedAt, code, planKey, source, endedEarly, possiblyDifferent, rows } = value;
+  const { youtubeListId } = value;
   if (
     typeof id !== 'string' || !/^[0-9A-Z]{16}$/.test(id) || !between(finishedAt, 8.64e15) ||
     typeof code !== 'string' || !/^Q\d+-[0-9A-Z-]+-[0-9a-f]{8}$/.test(code) ||
     typeof planKey !== 'string' || !/^[0-9a-f]{8}$/.test(planKey) || (source !== 'tone' && source !== 'youtube' && source !== 'local') ||
+    (youtubeListId !== undefined && (source !== 'youtube' || typeof youtubeListId !== 'string' || !isPlaylistId(youtubeListId))) ||
     typeof endedEarly !== 'boolean' || typeof possiblyDifferent !== 'boolean' || !Array.isArray(rows) || !rows.length
   ) return false;
   const challenge = decodeChallenge(code);
