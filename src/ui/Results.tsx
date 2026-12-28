@@ -131,7 +131,7 @@ export function Results({ run, onReplay, onPlayAgain, onSetup, onHistory }: Prop
       <section className="share">
         <h3>Share</h3>
         <p className="hint">
-          Copy results shares the colour bars, solve times and points without song names. It includes the millisecond-precision VS code.
+          Copy results shares the colour bars, solve and skip times, and points without song names. It includes the millisecond-precision VS code.
           Friends can paste the whole message or just the VS code to compare. To play, they need{' '}
           {run.source === 'local' ? 'the same audio files' : run.source === 'youtube' ? 'the same playlist link' : 'the same playlist'}.
         </p>

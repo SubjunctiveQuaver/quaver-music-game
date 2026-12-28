@@ -1,6 +1,6 @@
 import { canonicalOrder } from './planning';
 import { isValidSeed, shortHash } from './rng';
-import { validateSettings, type ClipStart, type DifficultyId, type GameSettings, type LengthId } from './settings';
+import { upgradeLegacyPreset, validateSettings, type ClipStart, type DifficultyId, type GameSettings, type LengthId } from './settings';
 import type { Playlist, Song } from './types';
 
 /**
@@ -63,7 +63,8 @@ export function decodeChallenge(code: string): DecodeResult {
     return { ok: false, error: 'That challenge code contains unknown settings.' };
   }
   const settings: GameSettings = { difficulty, clipSec: Number(clip) / 2, windowSec: Number(win), length, clipStart };
-  const errors = validateSettings(settings);
+  // Accept known legacy presets, but replay the exact timings encoded in the challenge.
+  const errors = validateSettings(upgradeLegacyPreset(settings));
   if (errors.length) return { ok: false, error: `Invalid challenge: ${errors[0]}` };
   return { ok: true, challenge: { seed: seed.toUpperCase(), settings, fingerprint: fp.toLowerCase() } };
 }

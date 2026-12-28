@@ -10,7 +10,7 @@ Quaver grew out of a game played by Melbourne High School students who raced to 
 
 ## How it plays
 
-- **Difficulty** (clip / guessing time, which run concurrently): Peaceful 60/60, Easy 30/60, Medium 15/30, Hard 5/30, Hardcore 1/15, Impossible 0.5/15, or Custom (clip 0.5s or 1–60s in whole seconds; guessing time 5–60s; clip ≤ guessing time).
+- **Difficulty** (clip / guessing time, which run concurrently): Peaceful 60/60, Easy 30/60, Medium 15/30, Hard 5/30, Hardcore 2/15, Impossible 1/15, or Custom (clip 0.5s or 1–60s in whole seconds; guessing time 5–60s; clip ≤ guessing time).
 - **Length:** Short 5, Regular 10, Long 20, or the entire playlist.
 - **Clock** starts when the music actually starts. Buffering pauses it. Thinking time, replays and switching tabs don't pause it. You can only pause between songs.
 - **Scoring:** up to 1,000 points per song, falling linearly to 0 over the guessing time.
@@ -34,7 +34,7 @@ Quaver grew out of a game played by Melbourne High School students who raced to 
 - **End run** asks for confirmation before showing the results. Unfinished songs score 0, but artist credit is kept.
 - **Time-left bars:** 6 squares show how much time was left when you got the title, coloured 🟩 (two-thirds or more left), 🟨 (one-third or more) or 🟥. Black means no title. They appear on each reveal, in a strip of songs so far during the game, and in the results.
 - **Total guessing time** adds up the time on each song's guessing clock, including time spent before a skip or playback failure. Results show when each skip happened. Loading, buffering, time between songs, and unplayed songs don't count.
-- **Copy results** shares a spoiler-free summary with colour bars, solve times, and points per song. Skips don't show a time. It also includes the challenge and H2H codes. **Copy VS code** copies just the comparison data, with times recorded to whole milliseconds.
+- **Copy results** shares a spoiler-free summary with colour bars, solve and skip times, and points per song. It also includes the challenge and H2H codes. **Copy VS code** copies just the comparison data, with times recorded to whole milliseconds.
 
 ## Song sources
 
@@ -50,7 +50,7 @@ Quaver grew out of a game played by Melbourne High School students who raced to 
 
 Results include a code such as `Q2-7KD2M9QX-M03030RR-1a2b3c4d`: the format version, seed, settings and a playlist fingerprint. It holds no songs.
 
-Loading a challenge replaces your difficulty, timings, length and clip start with the challenge's. Clearing it restores your own settings. Codes from older versions of Quaver are rejected.
+Loading a challenge replaces your difficulty, timings, length and clip start with the challenge's. Clearing it restores your own settings. Q2 codes created with the previous Hardcore and Impossible presets still play at their original timings. Codes with older format versions are rejected.
 
 A friend loads the same playlist and enters the code, or opens the shared `#challenge=` link, to get the same songs and clip positions. If the playlist differs, Quaver warns them. They can still play, but the result is marked "possibly different round".
 For a local-audio challenge, both players need the same files with matching filenames and sizes, and should use the same answer edits.

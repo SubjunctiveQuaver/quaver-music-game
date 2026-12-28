@@ -56,11 +56,21 @@ describe('challenge codes', () => {
     expect(decodeChallenge(`https://example.test/#challenge=${code}`).ok).toBe(true);
   });
 
-  it('round-trips half-second clips', () => {
-    const impossible: GameSettings = { difficulty: 'impossible', clipSec: 0.5, windowSec: 15, length: 'regular', clipStart: 'random' };
-    const code = encodeChallenge({ seed: 'ABC', settings: impossible, fingerprint: '00000000' });
-    expect(code).toBe('Q2-ABC-I00115RR-00000000');
-    expect(decodeChallenge(code)).toMatchObject({ ok: true, challenge: { settings: impossible } });
+  it.each([
+    ['hardcore', 1, 'X002'],
+    ['hardcore', 2, 'X004'],
+    ['impossible', 0.5, 'I001'],
+    ['impossible', 1, 'I002'],
+    ['custom', 0.5, 'C001'],
+  ] as const)('round-trips %s with a %ss clip without changing its Q2 code', (difficulty, clipSec, timing) => {
+    const challenge = {
+      seed: 'ABC',
+      settings: { ...DEFAULT_SETTINGS, difficulty, clipSec, windowSec: 15 },
+      fingerprint: '00000000',
+    };
+    const code = `Q2-ABC-${timing}15RR-00000000`;
+    expect(decodeChallenge(code)).toEqual({ ok: true, challenge });
+    expect(encodeChallenge(challenge)).toBe(code);
   });
 
   it('rejects malformed codes, old or newer versions and invalid timings', () => {
@@ -71,6 +81,8 @@ describe('challenge codes', () => {
     expect(decodeChallenge('Q2-ABC-C00304RR-00000000').ok).toBe(false); // guessing time under 5s
     expect(decodeChallenge('Q2-ABC-C00330RR-00000000').ok).toBe(false); // 1.5s clips aren't allowed
     expect(decodeChallenge('Q2-ABC-M01030RR-00000000').ok).toBe(false); // doesn't match Medium
+    expect(decodeChallenge('Q2-ABC-X00230RR-00000000').ok).toBe(false); // legacy clip with the wrong window
+    expect(decodeChallenge('Q2-ABC-I00415RR-00000000').ok).toBe(false); // neither legacy nor current Impossible
   });
 
   it('fingerprints the song set regardless of order or edited titles', () => {
