@@ -131,8 +131,8 @@ export function Results({ run, onReplay, onPlayAgain, onSetup, onHistory }: Prop
         <h3>Share</h3>
         <p className="hint">
           Copy results shares a short, spoiler-free summary with the millisecond-precision VS code included.
-          Friends can paste the whole message or just the VS code to compare. To play, they need the same playlist
-          {run.source === 'youtube' ? ' link' : ''}.
+          Friends can paste the whole message or just the VS code to compare. To play, they need{' '}
+          {run.source === 'local' ? 'the same audio files' : run.source === 'youtube' ? 'the same playlist link' : 'the same playlist'}.
         </p>
         <pre className="share-text" aria-label="Results to copy">
           {summary}

@@ -65,4 +65,4 @@ The comparison also shows each player's total guessing time on the titles both g
 
 Open **Recent runs** from setup or results to revisit a run, copy it, or compare it with a friend. Runs stay in this browser and don't sync across devices. Use **Export runs** to back them up, or **Import runs** to merge an archive without duplicates or replace the current list. The × button deletes an individual run. Archives include revealed song names; use the copied summary or VS code for spoiler-free sharing.
 
-From any Results screen, **Play again** starts a fresh round with the same settings, and **Back to setup** lets you change them. If a saved run's playlist isn't loaded, **Play again** opens setup with the saved settings so you can choose a playlist.
+From any Results screen, **Play again** starts a fresh round with the same settings, and **Back to setup** lets you change them. If a saved run's playlist isn't loaded, **Play again** opens setup with the saved settings so you can choose a playlist or reselect local audio files. The archive saves the results, not the audio files.

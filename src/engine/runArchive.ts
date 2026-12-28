@@ -72,7 +72,7 @@ function isSavedRun(value: unknown): value is SavedRun {
   if (
     typeof id !== 'string' || !/^[0-9A-Z]{16}$/.test(id) || !between(finishedAt, 8.64e15) ||
     typeof code !== 'string' || !/^Q\d+-[0-9A-Z-]+-[0-9a-f]{8}$/.test(code) ||
-    typeof planKey !== 'string' || !/^[0-9a-f]{8}$/.test(planKey) || (source !== 'tone' && source !== 'youtube') ||
+    typeof planKey !== 'string' || !/^[0-9a-f]{8}$/.test(planKey) || (source !== 'tone' && source !== 'youtube' && source !== 'local') ||
     typeof endedEarly !== 'boolean' || typeof possiblyDifferent !== 'boolean' || !Array.isArray(rows) || !rows.length
   ) return false;
   const challenge = decodeChallenge(code);

@@ -5,6 +5,7 @@ import { decodeRunArchive, encodeRunArchive, mergeRuns, snapshotRun, type SavedR
 import { GameSession } from '../engine/session';
 import type { GameSettings } from '../engine/settings';
 import { playableSongs, type Playlist, type SourceKind } from '../engine/types';
+import type { LocalLibrary } from '../import/local';
 import { demoPlaylist } from '../import/songList';
 import { LocalAudioAdapter } from '../playback/local';
 import { ToneAdapter, type ToneSimulation } from '../playback/tone';
@@ -88,7 +89,12 @@ export default function App() {
     setScreen('game');
   };
 
-  const playlist = source === 'tone' ? tonePlaylist : source === 'youtube' ? youtubePlaylist : localLibrary?.playlist ?? null;
+  const playlists: Record<SourceKind, Playlist | null> = {
+    tone: tonePlaylist,
+    youtube: youtubePlaylist,
+    local: localLibrary?.playlist ?? null,
+  };
+  const playlist = playlists[source];
 
   const playAgain = (p: Playlist, s: GameSettings) => {
     setChallenge(null);
@@ -104,7 +110,7 @@ export default function App() {
       setScreen('setup');
       return;
     }
-    const savedPlaylist = saved.source === 'tone' ? tonePlaylist : youtubePlaylist;
+    const savedPlaylist = playlists[saved.source];
     const { settings: savedSettings, fingerprint } = decoded.challenge;
     setSource(saved.source);
     if (savedPlaylist && playlistFingerprint(savedPlaylist, playableSongs(savedPlaylist)) === fingerprint) {
@@ -114,7 +120,9 @@ export default function App() {
     setChallenge(null);
     setOwnSettings(null);
     setSettings(savedSettings);
-    setSetupNotice('The saved settings are ready. Load the original playlist or choose another to play again.');
+    setSetupNotice(saved.source === 'local'
+      ? 'The saved settings are ready. Select the original audio files or choose a different source to play again.'
+      : 'The saved settings are ready. Load the original playlist or choose another to play again.');
     setScreen('setup');
   };
 
@@ -161,6 +169,9 @@ export default function App() {
               onTonePlaylist={setTonePlaylist}
               youtubePlaylist={youtubePlaylist}
               onYoutubePlaylist={setYoutubePlaylist}
+              localPlaylist={playlists.local}
+              onLocalLibrary={setLocalLibrary}
+              onLocalPlaylist={(updated) => setLocalLibrary((library) => library && { ...library, playlist: updated })}
               youtubeUrl={youtubeUrl}
               onYoutubeUrl={setYoutubeUrl}
               settings={settings}
@@ -178,7 +189,7 @@ export default function App() {
           <Game
             key={sessionKey}
             session={session}
-            adapter={session.playlist.source === 'youtube' ? youtubeAdapter : toneAdapter}
+            adapter={adapters[session.playlist.source]}
             onFinished={() => finish(session)}
           />
         )}
