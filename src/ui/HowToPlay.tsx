@@ -15,8 +15,12 @@ export function HowToPlay() {
           the title. You keep whichever is higher; points don’t stack.
         </li>
         <li>
-          Correct answers are accepted as you type. Capitals, punctuation, accents, “&amp;/and”, a leading “The”, and extras like
-          “(Live)” or “- Remastered” don’t matter. Initials work for names of 3+ words (TWB = The Wonderful Blood).
+          Full answers are accepted as you type. Capitals, punctuation, accents, “&amp;/and”, a leading “The”, and extras like
+          “(Live)” or “- Remastered” don’t matter.
+        </li>
+        <li>
+          For a title or artist with 3+ words, type the first letter of every word (including articles like “The”) and press{' '}
+          <strong>Enter</strong>: TWB = The Wonderful Blood.
         </li>
         <li>
           Unsure of the spelling? Press <strong>Enter</strong>. Typos are forgiven up to 1 for answers of 10+ letters and 2 for

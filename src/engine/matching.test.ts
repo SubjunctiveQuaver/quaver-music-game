@@ -52,16 +52,19 @@ describe('createNameMatcher', () => {
     expect(exact('P!nk')('pink')).toBe(true);
     expect(exact('Ke$ha')('kesha')).toBe(true);
     expect(exact('Earth, Wind & Fire')('earth wind fire')).toBe(true);
-    expect(exact('One More Time')('OMT')).toBe(true);
+    expect(check('One More Time', 'OMT')).toBe('accept');
     expect(exact('Simon & Garfunkel')('simon')).toBe(false);
   });
 
-  it('accepts initials only for 3+ word names, including articles', () => {
-    const m = exact('The Wonderful Blood');
-    expect(m('TWB')).toBe(true);
-    expect(m('t.w.b.')).toBe(true);
-    expect(m('WB')).toBe(false);
-    expect(exact('Blue Monday')('BM')).toBe(false);
+  it('requires Enter for initials of 3+ word names, including articles', () => {
+    const m = createNameMatcher('The Wonderful Blood');
+    expect(m.matches('TWB')).toBe(false);
+    expect(m.matches('t.w.b.')).toBe(false);
+    expect(m.check('TWB')).toBe('accept');
+    expect(m.check('t.w.b.')).toBe('accept');
+    expect(m.check('WB')).toBe('miss');
+    expect(check('Blue Monday', 'BM')).toBe('miss');
+    expect(exact('The Wonderful Blood', ['TWB'])('TWB')).toBe(true);
   });
 
   it('never accepts typos or unfinished answers while typing', () => {

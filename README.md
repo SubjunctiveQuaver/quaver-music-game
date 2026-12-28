@@ -24,10 +24,10 @@ Quaver runs entirely in the browser: no accounts and no server. To run it or wor
   - Each word also has a cap: 4 letters or fewer only forgive a swap, 5–7 letters allow 1, and 8+ allow 2.
   - Otherwise you're told "Close, but not quite" (a few typos, the right words in another order, or extra words) or "Not quite".
   - A wrong Enter costs only time.
-- **Initials** work for names of 3+ words and must include every word: `TWB` = *The Wonderful Blood*.
+- **Initials** require **Enter**. For a title or artist of 3+ words, include the first letter of every word, including articles: `TWB` = *The Wonderful Blood*.
 - **Replay** the same clip as often as you like; it only costs time.
 - **Skip / saw it** reveals the answer and keeps any artist credit.
-- **End run** jumps to the results. Unfinished songs score 0, but artist credit is kept.
+- **End run** asks for confirmation before showing the results. Unfinished songs score 0, but artist credit is kept.
 - **Time-left bars:** 6 squares show how much time was left when you got the title, coloured 🟩 (two-thirds or more left), 🟨 (one-third or more) or 🟥. Black means no title. They appear on each reveal, in a strip of songs so far during the game, and in the results.
 - **Copy results** copies a spoiler-free summary: a bar and points per song, no song names, plus the challenge code.
 

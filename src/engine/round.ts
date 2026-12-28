@@ -98,7 +98,7 @@ export class SongRound {
     return 'none';
   }
 
-  /** Enter: also forgives a typo in long answers, and reports near-misses as 'close'. */
+  /** Enter: also checks initials and typos, and reports near-misses as 'close'. */
   submit(input: string, now: number): SubmitOutcome {
     const auto = this.guess(input, now);
     if (auto !== 'none') return auto;
