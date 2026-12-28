@@ -17,12 +17,16 @@ const points = (value: number) => number.format(value);
 const seconds = (ms: number) => `${number.format(ms / 1000)}s`;
 const rate = (ratio: number) => percent.format(ratio);
 const metric = (value: number | null, format: (value: number) => string) => value === null ? '—' : format(value);
+const timeBand = (from: number, to: number) => `${number.format(from / 1000)}–${seconds(to)}`;
+const pointsBand = (from: number, to: number) => from === to ? '0 points' : from === 0
+  ? `Under ${points(to)}` : `${points(from)}–${points(to)}`;
 
-function Histogram({ title, hint, data, format, empty }: {
+function Histogram({ title, hint, data, format, formatBand, empty }: {
   title: string;
   hint: string;
   data: Distribution;
   format(value: number): string;
+  formatBand(from: number, to: number): string;
   empty?: string;
 }) {
   const peak = Math.max(1, ...data.bins.map(({ count }) => count));
@@ -37,9 +41,9 @@ function Histogram({ title, hint, data, format, empty }: {
             <div><dt>Average</dt><dd>{metric(data.average, format)}</dd></div>
           </dl>
           <ul className="stats-histogram">
-            {data.bins.map(({ from, to, count }, index) => (
-              <li key={from}>
-                <span>{format(from)}–{index === data.bins.length - 1 ? '' : '<'}{format(to)}</span>
+            {data.bins.map(({ from, to, count }) => (
+              <li key={to}>
+                <span>{formatBand(from, to)}</span>
                 <span className="stats-bar" aria-hidden="true"><span style={{ width: `${count / peak * 100}%` }} /></span>
                 <span>{count}</span>
               </li>
@@ -173,9 +177,10 @@ export function Stats({ runs, archiveUnavailable, backLabel, onBack }: Props) {
       {stats.played > 0 && (
         <>
           <div className="stats-distributions">
-            <Histogram title="Time to guess a title" hint="Correct title guesses only." data={stats.timing} format={seconds} empty="No correct titles in these runs." />
-            <Histogram title="Points per song" hint="Includes artist credit and zero-point misses." data={stats.points} format={points} />
+            <Histogram title="Time to guess a title" hint="Correct title guesses only." data={stats.timing} format={seconds} formatBand={timeBand} empty="No correct titles in these runs." />
+            <Histogram title="Points per song" hint="Includes artist credit and zero-point misses." data={stats.points} format={points} formatBand={pointsBand} />
           </div>
+          <p className="hint">Bars show song counts. Boundary values start the next band: 3s goes in 3–6s, and 200 points goes in 200–400. The final band includes the maximum.</p>
           <section className="stats-section">
             <h3>Over time</h3>
             <p className="hint">Each step is one run. Cumulative values use all matching songs through that run.</p>

@@ -36,14 +36,13 @@ function sortedMedian(values: readonly number[]): number | null {
   return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
 }
 
-function distribution(values: readonly number[], step: number, max: number): Distribution {
-  const bins = Array.from({ length: Math.ceil(max / step) }, (_, i) => ({
-    from: i * step, to: Math.min((i + 1) * step, max), count: 0,
-  }));
+function distribution(values: readonly number[], upperBounds: readonly number[]): Distribution {
+  const bins = upperBounds.map((to, i) => ({ from: i === 0 ? 0 : upperBounds[i - 1], to, count: 0 }));
   let total = 0;
   for (const value of values) {
     total += value;
-    bins[Math.min(Math.floor(value / step), bins.length - 1)].count++;
+    const index = bins.findIndex(({ from, to }) => from === to ? value === to : value < to);
+    bins[index === -1 ? bins.length - 1 : index].count++;
   }
   return {
     average: values.length ? total / values.length : null,
@@ -131,8 +130,8 @@ export function archiveStats(runs: readonly SavedRun[], filters: StatsFilters) {
 
   return {
     played: points.length, solved: solveTimes.length, skipped, timedOut, unreadable,
-    points: distribution(points, 200, MAX_POINTS),
-    timing: distribution(solveTimes, 5000, MAX_SECONDS * 1000),
+    points: distribution(points, [0, 200, 400, 600, 800, MAX_POINTS]),
+    timing: distribution(solveTimes, [3000, 6000, 10000, 15000, 20000, 30000, 40000, 50000, MAX_SECONDS * 1000]),
     trend, artists,
   };
 }

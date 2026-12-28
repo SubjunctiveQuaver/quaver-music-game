@@ -39,15 +39,23 @@ it('compares per-run stats with cumulative stats weighted by songs, after archiv
   const stats = archiveStats(restored.runs, music);
   expect(stats).toMatchObject({ played: 6, solved: 3, skipped: 2, timedOut: 1 });
   expect(stats.points).toMatchObject({ average: 2733 / 6, median: 450 });
-  expect(stats.points.bins.map(({ count }) => count)).toEqual([2, 1, 0, 1, 2]);
+  expect(stats.points.bins.map(({ count }) => count)).toEqual([2, 0, 1, 0, 1, 2]);
   expect(stats.timing).toMatchObject({ average: 14000 / 3, median: 5000 });
-  expect(stats.timing.bins.slice(0, 3).map(({ count }) => count)).toEqual([1, 2, 0]);
+  expect(stats.timing.bins.map(({ count }) => count)).toEqual([1, 1, 1, 0, 0, 0, 0, 0, 0]);
   expect(stats.trend.map(({ finishedAt, perRun, cumulative }) => [finishedAt, perRun, cumulative])).toEqual([
     [10, { averagePoints: 0, medianSolveMs: null, solveRate: 0 }, { averagePoints: 0, medianSolveMs: null, solveRate: 0 }],
     [20, { averagePoints: 2033 / 3, medianSolveMs: 2500, solveRate: 2 / 3 }, { averagePoints: 2033 / 4, medianSolveMs: 2500, solveRate: 0.5 }],
     [30, { averagePoints: 700, medianSolveMs: 9000, solveRate: 1 }, { averagePoints: 2733 / 5, medianSolveMs: 5000, solveRate: 0.6 }],
     [40, { averagePoints: 0, medianSolveMs: null, solveRate: 0 }, { averagePoints: 2733 / 6, medianSolveMs: 5000, solveRate: 0.5 }],
   ]);
+});
+
+it('puts exact time boundaries in the next band and counts guesses up to the 60-second window', () => {
+  const times = [0, 2999.5, 3000, 6000, 10000, 15000, 20000, 30000, 40000, 50000, 59999.5];
+  const rows = times.map((ms, i) => row(String(i), 'solved', ms, i === 0 ? 1000 : 1));
+  const stats = archiveStats([run(10, rows, 'local', withDifficulty(DEFAULT_SETTINGS, 'peaceful'))], music);
+  expect(stats.timing.bins.map(({ count }) => count)).toEqual([2, 1, 1, 1, 1, 1, 1, 1, 2]);
+  expect(stats.points.bins.map(({ count }) => count)).toEqual([0, 10, 0, 0, 0, 1]);
 });
 
 it('keeps legacy and custom timings in All only, and test tones separate', () => {

@@ -31,6 +31,8 @@ it('shows points and accessible trend values even when no titles were solved', (
   }]);
   expect(html).toContain('No correct titles in these runs.');
   expect(html).toContain('1 title missed · 1 skipped · 0 timed out');
+  expect(html).toContain('<span>0 points</span>');
+  expect(html).toContain('<span>200–400</span>');
   expect(html).toContain('<td>200</td><td>200</td>');
   expect(html).toContain('<td>—</td><td>—</td>');
   expect(html).toContain('class="stats-per-run"><circle');
