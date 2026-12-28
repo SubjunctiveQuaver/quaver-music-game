@@ -28,7 +28,7 @@ export function loadState(): StoredState {
   const savedSettings = raw.settings && upgradeLegacyPreset(raw.settings);
   const settings = savedSettings && validateSettings(savedSettings).length === 0 ? savedSettings : DEFAULT_SETTINGS;
   return {
-    source: raw.source === 'youtube' || raw.source === 'local' ? raw.source : 'tone',
+    source: raw.source === 'youtube' ? 'youtube' : 'local',
     settings,
     tonePlaylist: isPlaylist(raw.tonePlaylist, 'tone') ? raw.tonePlaylist : null,
     youtubePlaylist: isPlaylist(raw.youtubePlaylist, 'youtube') ? raw.youtubePlaylist : null,

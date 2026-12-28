@@ -15,6 +15,8 @@ import { SongEditor } from './SongEditor';
 interface Props {
   source: SourceKind;
   onSource(s: SourceKind): void;
+  debugMode: boolean;
+  onDebugMode(enabled: boolean): void;
   tonePlaylist: Playlist;
   onTonePlaylist(p: Playlist): void;
   youtubePlaylist: Playlist | null;
@@ -143,15 +145,17 @@ export function Setup(props: Props) {
       <section className="card">
         <h2>1. Songs</h2>
         <div className="chips" role="group" aria-label="Song source">
-          <button type="button" className={source === 'youtube' ? 'chip active' : 'chip'} onClick={() => props.onSource('youtube')}>
-            YouTube playlist
-          </button>
           <button type="button" className={source === 'local' ? 'chip active' : 'chip'} onClick={() => props.onSource('local')}>
             Local audio
           </button>
-          <button type="button" className={source === 'tone' ? 'chip active' : 'chip'} onClick={() => props.onSource('tone')}>
-            Test tones
+          <button type="button" className={source === 'youtube' ? 'chip active' : 'chip'} onClick={() => props.onSource('youtube')}>
+            YouTube playlist (Work in progress)
           </button>
+          {props.debugMode && (
+            <button type="button" className={source === 'tone' ? 'chip active' : 'chip'} onClick={() => props.onSource('tone')}>
+              Test tones
+            </button>
+          )}
         </div>
 
         {source === 'youtube' ? (
@@ -175,8 +179,8 @@ export function Setup(props: Props) {
               </button>
             </form>
             <p className="hint">
-              The uncovered player sits below the game and may show the answer. Playlists must be public or unlisted,
-              and only embeddable videos can be played.
+              For the most reliable experience, use Local audio. The uncovered player sits below the game and may show the answer.
+              Playlists must be public or unlisted, and only embeddable videos can be played.
             </p>
           </div>
         ) : source === 'local' ? (
@@ -196,8 +200,8 @@ export function Setup(props: Props) {
               />
             </label>
             <p className="hint">
-              Embedded title and artist tags come first, with filenames like Title - Artist.mp3 as a fallback. Files stay in
-              this tab and are never uploaded. A new selection replaces the list.
+              Choose audio files from your device to play. Quaver reads title and artist tags or filenames like
+              Title - Artist.mp3. Files stay in this tab and are never uploaded. A new selection replaces the list.
             </p>
           </div>
         ) : (
@@ -362,6 +366,12 @@ export function Setup(props: Props) {
           favourites to deep cuts.
         </p>
       </section>
+      <footer>
+        <label>
+          <input type="checkbox" checked={props.debugMode} onChange={(e) => props.onDebugMode(e.currentTarget.checked)} />
+          {' '}Debug mode (show Test tones)
+        </label>
+      </footer>
     </div>
   );
 }

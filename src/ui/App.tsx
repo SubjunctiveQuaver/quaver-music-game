@@ -42,6 +42,7 @@ function challengeFromHash(): string {
 export default function App() {
   const initial = useMemo(loadState, []);
   const [source, setSource] = useState<SourceKind>(initial.source);
+  const [debugMode, setDebugMode] = useState(false);
   const [tonePlaylist, setTonePlaylist] = useState<Playlist>(initial.tonePlaylist ?? demoPlaylist());
   const [youtubePlaylist, setYoutubePlaylist] = useState<Playlist | null>(initial.youtubePlaylist);
   const [localLibrary, setLocalLibrary] = useState<LocalLibrary | null>(null);
@@ -119,6 +120,7 @@ export default function App() {
     }
     const savedPlaylist = playlists[saved.source];
     const { settings: savedSettings, fingerprint } = decoded.challenge;
+    if (saved.source === 'tone') setDebugMode(true);
     setSource(saved.source);
     if (savedPlaylist && playlistFingerprint(savedPlaylist, playableSongs(savedPlaylist)) === fingerprint) {
       playAgain(savedPlaylist, savedSettings);
@@ -175,6 +177,11 @@ export default function App() {
             <Setup
               source={source}
               onSource={setSource}
+              debugMode={debugMode}
+              onDebugMode={(enabled) => {
+                setDebugMode(enabled);
+                if (!enabled && source === 'tone') setSource('local');
+              }}
               tonePlaylist={tonePlaylist}
               onTonePlaylist={setTonePlaylist}
               youtubePlaylist={youtubePlaylist}
