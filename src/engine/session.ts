@@ -82,6 +82,10 @@ export class GameSession {
     return this.results().reduce((sum, r) => sum + r.points, 0);
   }
 
+  get totalGuessingMs(): number {
+    return this.results().reduce((sum, r) => sum + r.elapsedMs, 0);
+  }
+
   get hasIncomplete(): boolean {
     return this.results().some((r) => r.ending === 'incomplete');
   }

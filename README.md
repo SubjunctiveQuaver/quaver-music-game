@@ -4,6 +4,10 @@ A browser song-guessing race. Hear a clip, type the title as fast as you can, an
 
 Quaver runs entirely in the browser: no accounts and no server. To run it or work on it, see [DEVELOPING.md](DEVELOPING.md).
 
+## Where Quaver began
+
+Quaver grew out of a game played by Melbourne High School students who raced to name songs from a playlist of music they knew in common. It’s still about testing how well you know the music you love, from familiar favourites to deep cuts.
+
 ## How it plays
 
 - **Difficulty** (clip / guessing time, which run concurrently): Peaceful 60/60, Easy 30/60, Medium 15/30, Hard 5/30, Hardcore 1/15, Impossible 0.5/15, or Custom (clip 0.5s or 1–60s in whole seconds; guessing time 5–60s; clip ≤ guessing time).
@@ -29,7 +33,8 @@ Quaver runs entirely in the browser: no accounts and no server. To run it or wor
 - **Skip / saw it** reveals the answer and keeps any artist credit.
 - **End run** asks for confirmation before showing the results. Unfinished songs score 0, but artist credit is kept.
 - **Time-left bars:** 6 squares show how much time was left when you got the title, coloured 🟩 (two-thirds or more left), 🟨 (one-third or more) or 🟥. Black means no title. They appear on each reveal, in a strip of songs so far during the game, and in the results.
-- **Copy results** copies a spoiler-free summary: a bar and points per song, no song names, plus the challenge code.
+- **Total guessing time** adds up the time on each song's guessing clock, including time spent before a skip or playback failure. Results show when each skip happened. Loading, buffering, time between songs, and unplayed songs don't count.
+- **Copy results** copies a compact, spoiler-free summary: score, total guessing time, titles solved, the challenge code, and the VS code. **Copy VS code** copies just the comparison data, with times recorded to whole milliseconds. The full song-by-song breakdown stays in the app.
 
 ## Song sources
 
@@ -51,3 +56,13 @@ A friend loads the same playlist and enters the code, or opens the shared `#chal
 For a local-audio challenge, both players need the same files with matching filenames and sizes, and should use the same answer edits.
 
 Answers live in the browser, so challenges aren't cheat-proof.
+
+After playing the same challenge, paste a friend's **Copy results** summary into **Compare with a friend** on the Results screen. The per-song comparison data is in the copied text, not the challenge link. The faster accepted title wins each song; titles within 0.2 seconds tie. Artist guesses don't count. If neither player gets the title, neither wins the song. Unplayed and playback-incomplete songs aren't compared. This is a friendly comparison of self-reported runs, not a verified leaderboard.
+
+The comparison also shows each player's total guessing time on the titles both got right, including ties. Skips and other missed titles are excluded from these totals, not given a time penalty.
+
+## Recent runs
+
+Open **Recent runs** from setup or results to revisit a run, copy it, or compare it with a friend. Runs stay in this browser and don't sync across devices. Use **Export runs** to back them up, or **Import runs** to merge an archive without duplicates or replace the current list. The × button deletes an individual run. Archives include revealed song names; use the copied summary or VS code for spoiler-free sharing.
+
+From any Results screen, **Play again** starts a fresh round with the same settings, and **Back to setup** lets you change them. If a saved run's playlist isn't loaded, **Play again** opens setup with the saved settings so you can choose a playlist.

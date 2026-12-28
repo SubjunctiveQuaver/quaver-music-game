@@ -25,7 +25,7 @@ describe('settings', () => {
 
 describe('time bars', () => {
   const solved = (titleAtMs: number): SongResult => ({
-    songId: 's', ending: 'solved', points: 0, artistPoints: null, artistAtMs: null, titleAtMs, replays: 0,
+    songId: 's', ending: 'solved', elapsedMs: titleAtMs, points: 0, artistPoints: null, artistAtMs: null, titleAtMs, replays: 0,
   });
 
   it('shows time left in sixths, coloured by speed', () => {

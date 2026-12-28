@@ -1,16 +1,20 @@
 import { useState } from 'react';
+import { decodeChallenge } from '../engine/challenge';
+import { comparisonLine } from '../engine/comparison';
 import type { SongResult } from '../engine/round';
+import { runComparison, runStats, type SavedRun } from '../engine/runArchive';
 import { MAX_POINTS } from '../engine/scoring';
-import type { GameSession } from '../engine/session';
-import { formatPoints, timeBar, timeBarEmoji } from '../engine/timeBar';
+import { formatDuration, formatPoints, timeBar } from '../engine/timeBar';
+import { FriendComparison } from './FriendComparison';
 import { describeSettings } from './Setup';
 import { TimeBar } from './TimeBar';
 
 interface Props {
-  session: GameSession;
-  onReplay(): void;
-  onNewRound(): void;
+  run: SavedRun;
+  onReplay?: () => void;
+  onPlayAgain(): void;
   onSetup(): void;
+  onHistory(): void;
 }
 
 const secs = (ms: number | null) => `${((ms ?? 0) / 1000).toFixed(1)}s`;
@@ -23,37 +27,37 @@ function describe(r: SongResult | null): string {
     case 'timeout':
       return r.artistAtMs !== null ? `Artist only (${secs(r.artistAtMs)}), time ran out` : 'Time ran out';
     case 'skipped':
-      return r.artistAtMs !== null ? `Artist (${secs(r.artistAtMs)}), then skipped` : 'Skipped';
+      return r.artistAtMs !== null
+        ? `Artist at ${secs(r.artistAtMs)}, skipped at ${secs(r.elapsedMs)}`
+        : `Skipped at ${secs(r.elapsedMs)}`;
     default:
       return 'Incomplete (playback problem)';
   }
 }
 
-/** One line per song, without song names, so it can be shared before friends play. */
-function shareLine(r: SongResult | null, windowSec: number): string {
-  const bar = timeBarEmoji(timeBar(r, windowSec));
-  if (!r) return `${bar} not played`;
-  if (r.ending === 'solved') return `${bar} ${secs(r.titleAtMs)} · ${formatPoints(r.points)}`;
-  if (r.artistPoints !== null) return `${bar} 🎤 artist · ${formatPoints(r.points)}`;
-  return `${bar} ${r.ending === 'incomplete' ? 'incomplete' : r.ending === 'skipped' ? 'skipped' : 'time up'} · 0`;
-}
-
-export function Results({ session, onReplay, onNewRound, onSetup }: Props) {
-  const code = session.challengeCode();
-  const link = `${window.location.origin}${window.location.pathname}#challenge=${code}`;
+export function Results({ run, onReplay, onPlayAgain, onSetup, onHistory }: Props) {
   const [copied, setCopied] = useState<string | null>(null);
+  const { code, rows } = run;
+  const decoded = decodeChallenge(code);
+  if (!decoded.ok) return <div className="card"><p role="alert">{decoded.error}</p><button onClick={onHistory}>Recent runs</button></div>;
+  const { settings } = decoded.challenge;
+  const link = new URL(window.location.href);
+  link.hash = `challenge=${code}`;
+  const comparison = runComparison(run, settings.windowSec);
+  const vsCode = comparisonLine(comparison);
 
-  const rows = session.rounds.map((round) => ({ round, result: round.result() }));
-  const max = session.rounds.length * MAX_POINTS;
-  const played = rows.filter((r) => r.result).length;
+  const max = rows.length * MAX_POINTS;
+  const stats = runStats(run);
+  const timeSummary = `Total guessing time: ${formatDuration(stats.elapsedMs)} · ${stats.solved} of ${rows.length} titles solved`;
 
   const summary = [
-    `Quaver: ${formatPoints(session.totalPoints)} / ${formatPoints(max)} points`,
-    describeSettings(session.settings),
-    ...(session.endedEarly ? [`Ended early after ${played} of ${rows.length} songs`] : []),
-    ...(session.possiblyDifferent ? ['Possibly different round (playlist differed)'] : []),
-    ...rows.map((r, i) => `${i + 1}. ${shareLine(r.result, session.settings.windowSec)}`),
+    `Quaver: ${formatPoints(stats.points)} / ${formatPoints(max)} points`,
+    describeSettings(settings),
+    timeSummary,
+    ...(run.endedEarly ? [`Ended early after ${stats.played} of ${rows.length} songs`] : []),
+    ...(run.possiblyDifferent ? ['Possibly different round (playlist differed)'] : []),
     `Challenge: ${code}`,
+    vsCode,
   ].join('\n');
 
   const copy = async (text: string, what: string) => {
@@ -68,16 +72,23 @@ export function Results({ session, onReplay, onNewRound, onSetup }: Props) {
   return (
     <div className="results card">
       <h2>
-        {formatPoints(session.totalPoints)} <small>/ {formatPoints(max)} points</small>
+        {formatPoints(stats.points)} <small>/ {formatPoints(max)} points</small>
       </h2>
-      <p className="hint">{describeSettings(session.settings)}</p>
-      {session.endedEarly && (
+      <p className="hint">{describeSettings(settings)}</p>
+      <p>{timeSummary}</p>
+      <div className="row">
+        <button type="button" className="primary" onClick={onPlayAgain}>Play again</button>
+        {onReplay && <button type="button" className="secondary" onClick={onReplay}>Replay this round</button>}
+        <button type="button" className="secondary" onClick={onSetup}>Back to setup</button>
+        <button type="button" className="secondary" onClick={onHistory}>Recent runs</button>
+      </div>
+      {run.endedEarly && (
         <p className="banner">
-          Ended early after {played} of {rows.length} songs.
+          Ended early after {stats.played} of {rows.length} songs.
         </p>
       )}
-      {session.possiblyDifferent && <p className="banner">Possibly different round: your playlist didn’t match the challenge.</p>}
-      {session.hasIncomplete && <p className="banner">Incomplete run: at least one song couldn’t be played.</p>}
+      {run.possiblyDifferent && <p className="banner">Possibly different round: your playlist didn’t match the challenge.</p>}
+      {stats.incomplete && <p className="banner">Incomplete run: at least one song couldn’t be played.</p>}
 
       <div className="table-wrap">
         <table>
@@ -91,17 +102,15 @@ export function Results({ session, onReplay, onNewRound, onSetup }: Props) {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ round, result }, i) => {
-              const song = session.song(round.songId);
-              return (
-                <tr key={round.songId} className={result ? '' : 'excluded'}>
+            {rows.map(({ title, artist, result }, i) => (
+                <tr key={i} className={result ? '' : 'excluded'}>
                   <td>{i + 1}</td>
                   <td>
                     {result ? (
                       <>
-                        <strong>{song?.title}</strong>
+                        <strong>{title}</strong>
                         <br />
-                        <small>{song?.artist}</small>
+                        <small>{artist}</small>
                       </>
                     ) : (
                       <small>Hidden (not played)</small>
@@ -109,12 +118,11 @@ export function Results({ session, onReplay, onNewRound, onSetup }: Props) {
                   </td>
                   <td>{describe(result)}</td>
                   <td>
-                    <TimeBar bar={timeBar(result, session.settings.windowSec)} pending={!result} label="Time left when answered" />
+                    <TimeBar bar={timeBar(result, settings.windowSec)} pending={!result} label="Time left when answered" />
                   </td>
                   <td className="num">{formatPoints(result?.points ?? 0)}</td>
                 </tr>
-              );
-            })}
+            ))}
           </tbody>
         </table>
       </div>
@@ -122,9 +130,9 @@ export function Results({ session, onReplay, onNewRound, onSetup }: Props) {
       <section className="share">
         <h3>Share</h3>
         <p className="hint">
-          The copied results leave out song names, so they won’t spoil the round. Friends need the same playlist
-          {session.playlist.source === 'youtube' ? ' link' : ''} to play your challenge: the code holds the seed and settings, not
-          the songs.
+          Copy results shares a short, spoiler-free summary with the millisecond-precision VS code included.
+          Friends can paste the whole message or just the VS code to compare. To play, they need the same playlist
+          {run.source === 'youtube' ? ' link' : ''}.
         </p>
         <pre className="share-text" aria-label="Results to copy">
           {summary}
@@ -133,27 +141,20 @@ export function Results({ session, onReplay, onNewRound, onSetup }: Props) {
           <button type="button" className="primary" onClick={() => void copy(summary, 'Results')}>
             Copy results
           </button>
+          <button type="button" className="secondary" onClick={() => void copy(vsCode, 'VS code')}>
+            Copy VS code
+          </button>
           <button type="button" className="secondary" onClick={() => void copy(code, 'Code')}>
             Copy challenge code
           </button>
-          <button type="button" className="secondary" onClick={() => void copy(link, 'Link')}>
+          <button type="button" className="secondary" onClick={() => void copy(link.href, 'Link')}>
             Copy challenge link
           </button>
         </div>
         {copied && <p className="status">{copied}</p>}
       </section>
 
-      <div className="row">
-        <button type="button" className="primary" onClick={onNewRound}>
-          New round
-        </button>
-        <button type="button" className="secondary" onClick={onReplay}>
-          Replay this round
-        </button>
-        <button type="button" className="secondary" onClick={onSetup}>
-          Change setup
-        </button>
-      </div>
+      <FriendComparison run={comparison} />
     </div>
   );
 }

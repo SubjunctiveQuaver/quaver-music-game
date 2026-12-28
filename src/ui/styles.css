@@ -312,6 +312,8 @@ td {
 th {
   color: var(--muted);
   font-weight: 600;
+}
+thead th {
   position: sticky;
   top: 0;
   background: var(--card);
@@ -460,6 +462,14 @@ input.guess {
   font-size: 1rem;
   font-weight: 400;
 }
+.recent-runs {
+  list-style: none;
+  padding: 0;
+}
+.recent-runs .recent-run {
+  flex: 1;
+  text-align: left;
+}
 .share {
   margin: 20px 0;
 }
@@ -515,6 +525,7 @@ input.guess {
   border-radius: 8px;
   padding: 10px 12px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   user-select: all;
   font-size: 0.9rem;
 }

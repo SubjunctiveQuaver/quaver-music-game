@@ -31,3 +31,10 @@ const pointsFormat = new Intl.NumberFormat('en-AU');
 
 /** 6735 -> "6,735". */
 export const formatPoints = (n: number) => pointsFormat.format(n);
+
+export function formatDuration(ms: number): string {
+  const tenths = Math.round(ms / 100);
+  const minutes = Math.floor(tenths / 600);
+  const seconds = (tenths % 600) / 10;
+  return minutes ? `${minutes}m ${seconds}s` : `${seconds}s`;
+}
